@@ -267,6 +267,59 @@ class ProjectViewTests(TrackerTestCase):
         self.assertTrue(Project.objects.filter(identifier='wetlab').exists())
 
 
+class ProjectDeleteTests(TrackerTestCase):
+    def test_confirm_page_warns_about_the_issues(self):
+        response = self.client.get(
+            reverse('core:project_delete', args=[self.project.identifier]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'まとめて削除されます')
+        self.assertContains(response, self.open_issue.subject)
+
+    def test_delete_project_takes_its_issues_with_it(self):
+        response = self.client.post(
+            reverse('core:project_delete', args=[self.project.identifier]))
+        self.assertRedirects(response, reverse('core:project_list'))
+        self.assertFalse(
+            Project.objects.filter(identifier=self.project.identifier).exists())
+        self.assertFalse(Issue.objects.filter(pk=self.open_issue.pk).exists())
+        # 別プロジェクトのチケットは残る
+        self.assertTrue(Issue.objects.filter(pk=self.closed_issue.pk).exists())
+
+    def test_empty_project_says_so(self):
+        empty = Project.objects.create(name='空っぽ', identifier='empty')
+        response = self.client.get(
+            reverse('core:project_delete', args=[empty.identifier]))
+        self.assertContains(response, 'チケットはありません')
+
+
+class ListOperationLinkTests(TrackerTestCase):
+    """一覧からそのまま編集・削除へ行ける。"""
+
+    def test_issue_list_has_edit_and_delete_links(self):
+        html = self.client.get(reverse('core:issue_list')).content.decode()
+        self.assertIn(reverse('core:issue_update', args=[self.open_issue.pk]), html)
+        self.assertIn(reverse('core:issue_delete', args=[self.open_issue.pk]), html)
+
+    def test_project_list_has_edit_and_delete_links(self):
+        html = self.client.get(reverse('core:project_list')).content.decode()
+        self.assertIn(
+            reverse('core:project_update', args=[self.project.identifier]), html)
+        self.assertIn(
+            reverse('core:project_delete', args=[self.project.identifier]), html)
+
+    def test_project_detail_has_edit_and_delete_links(self):
+        html = self.client.get(self.project.get_absolute_url()).content.decode()
+        self.assertIn(
+            reverse('core:project_update', args=[self.project.identifier]), html)
+        self.assertIn(
+            reverse('core:project_delete', args=[self.project.identifier]), html)
+
+    def test_issue_detail_has_edit_and_delete_links(self):
+        html = self.client.get(self.open_issue.get_absolute_url()).content.decode()
+        self.assertIn(reverse('core:issue_update', args=[self.open_issue.pk]), html)
+        self.assertIn(reverse('core:issue_delete', args=[self.open_issue.pk]), html)
+
+
 class NoCrossLinkTests(TrackerTestCase):
     """スライドと管理画面は相互にリンクしない。"""
 

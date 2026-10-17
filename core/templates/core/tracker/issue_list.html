@@ -34,6 +34,7 @@
             <th class="nowrap"><a href="?{{ query_string }}&amp;sort={% if sort == 'due_date' %}-{% endif %}due_date">期日</a></th>
             <th class="nowrap">進捗</th>
             <th class="nowrap"><a href="?{{ query_string }}&amp;sort={% if sort == 'updated_at' %}-{% endif %}updated_at">更新日</a></th>
+            <th class="nowrap">操作</th>
         </tr>
     </thead>
     <tbody>
@@ -49,6 +50,10 @@
             <td class="nowrap" data-label="期日">{{ issue.due_date|date:"Y-m-d"|default:"—" }}</td>
             <td class="nowrap" data-label="進捗"><span class="bar"><span style="width:{{ issue.done_ratio }}%"></span></span> {{ issue.done_ratio }}%</td>
             <td class="nowrap" data-label="更新日">{{ issue.updated_at|date:"Y-m-d H:i" }}</td>
+            <td class="ops" data-label="操作">
+                <a href="{% url 'core:issue_update' issue.pk %}">編集</a>
+                <a href="{% url 'core:issue_delete' issue.pk %}">削除</a>
+            </td>
         </tr>
     {% endfor %}
     </tbody>

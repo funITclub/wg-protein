@@ -17,4 +17,5 @@ urlpatterns = [
     path('projects/new/', views.ProjectCreateView.as_view(), name='project_create'),
     path('projects/<slug:identifier>/', views.ProjectDetailView.as_view(), name='project_detail'),
     path('projects/<slug:identifier>/edit/', views.ProjectUpdateView.as_view(), name='project_update'),
+    path('projects/<slug:identifier>/delete/', views.ProjectDeleteView.as_view(), name='project_delete'),
 ]

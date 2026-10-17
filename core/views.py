@@ -151,6 +151,16 @@ class ProjectCreateView(generic.CreateView):
     extra_context = {'section': 'projects'}
 
 
+class ProjectDeleteView(generic.DeleteView):
+    model = Project
+    template_name = 'core/tracker/project_confirm_delete.html'
+    context_object_name = 'project'
+    slug_field = 'identifier'
+    slug_url_kwarg = 'identifier'
+    success_url = reverse_lazy('core:project_list')
+    extra_context = {'section': 'projects'}
+
+
 class ProjectUpdateView(generic.UpdateView):
     model = Project
     form_class = ProjectForm

@@ -7,6 +7,7 @@
     <a class="btn primary" href="{% url 'core:issue_create' %}?project={{ project.identifier }}">新しいチケット</a>
     <a class="btn" href="{% url 'core:project_update' project.identifier %}">編集</a>
     <a class="btn" href="{% url 'core:issue_list' %}?project={{ project.pk }}">このプロジェクトのチケット</a>
+    <a class="btn danger" href="{% url 'core:project_delete' project.identifier %}">削除</a>
 </div>
 
 {% if project.description %}
