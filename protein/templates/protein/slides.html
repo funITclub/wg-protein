@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>機能性タンパク質設計サジェストAI研究 | fun IT club</title>
+    <style>
+        /*
+         * 配色・字送りは元の pptx（テーマ FunctionToSequence）から抽出した値。
+         * ppt/theme/theme1.xml と各スライドの図形定義に対応する。
+         */
+        :root {
+            --paper: #FFFFFF;        /* マスタ背景（accent6 + lumOff → 白） */
+            --ink: #1E2733;          /* dk1 */
+            --ink-soft: #1B2A38;     /* 本文で多用される濃紺グレー */
+            --slate: #5A7187;        /* accent5 */
+            --slate-deep: #2B3A49;   /* accent1 */
+            --tint: #EEF3F9;         /* 標準カード */
+            --tint-2: #EFF4F9;       /* accent3 */
+            --tint-strong: #D9E6F4;  /* 強調カード */
+            --tint-border: #C3D7EA;
+            --cream: #FCF1DE;        /* accent6 */
+            --amber: #E9A23B;        /* accent2 */
+            --amber-ink: #B5761A;
+            --faint: #C7D4E0;        /* 矢印 */
+            --rule: #D6E0EA;
+            --head-font: Helvetica, "Helvetica Neue", Arial, sans-serif;
+            --body-font: Meiryo, "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+            --gap: 0.75rem;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--body-font);
+            font-size: 16px;
+            line-height: 1.7;
+            -webkit-text-size-adjust: 100%;
+        }
+        a { color: var(--slate-deep); }
+
+        /* ---- 台（1画面1スライド） ---- */
+        .deck { min-height: 100%; display: flex; flex-direction: column; }
+        .stage {
+            flex: 1 1 auto;
+            width: 100%; max-width: 72rem; margin: 0 auto;
+            padding: 1.5rem 1rem 1rem;
+        }
+        /* JS が効くまでは全スライドを縦に並べる（no-script でも読める） */
+        .js .slide { display: none; }
+        .js .slide.is-current { display: block; }
+        .slide { animation: fade .18s ease-out; }
+        @keyframes fade { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+
+        .kicker {
+            font-family: var(--head-font);
+            font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+            color: var(--slate-deep); margin: 0 0 .35rem;
+        }
+        .slide h2 {
+            font-family: var(--head-font);
+            font-size: 1.45rem; font-weight: 700; line-height: 1.45;
+            margin: 0 0 1.1rem; color: var(--ink);
+        }
+        .slide h2 .br { display: block; }
+        .sub { font-family: var(--head-font); font-size: 1rem; font-weight: 700; margin: 1.3rem 0 .55rem; }
+        p { margin: 0 0 .7rem; }
+        .foot { margin: 1.2rem 0 0; font-size: .8rem; color: var(--slate); line-height: 1.6; }
+
+        /* ---- カード ---- */
+        .card { background: var(--tint); border-radius: .55rem; padding: .95rem 1.05rem; }
+        .card.alt { background: var(--tint-2); }
+        .card.strong { background: var(--tint-strong); border: 1px solid var(--tint-border); }
+        .card.warm { background: var(--cream); }
+        .card.dark { background: var(--slate-deep); color: var(--cream); }
+        .card.dark .card-body { color: #EEF0F1; }
+        .card-head { font-family: var(--head-font); font-weight: 700; font-size: 1rem; margin: 0 0 .4rem; line-height: 1.45; }
+        .card-head.muted { color: var(--slate); }
+        .card-head.deep { color: var(--slate-deep); }
+        .card-head.amber { color: var(--amber-ink); }
+        .card-body { font-size: .88rem; line-height: 1.75; margin: 0; }
+        .card-body + .card-body { margin-top: .3rem; }
+        .card ul { margin: 0; padding-left: 1.1rem; font-size: .85rem; line-height: 1.8; }
+        .card li { margin-bottom: .25rem; }
+        .card li:last-child { margin-bottom: 0; }
+
+        .grid { display: grid; gap: var(--gap); }
+
+        /* ---- チップ付きの行 ---- */
+        .row {
+            display: flex; align-items: center; gap: .7rem;
+            background: var(--tint-2); border-radius: .55rem;
+            padding: .5rem .6rem; margin-bottom: .45rem;
+        }
+        .row.warm { background: var(--cream); }
+        .chip {
+            flex: 0 0 auto; display: grid; place-items: center;
+            width: 2.6rem; height: 2.6rem; border-radius: .45rem;
+            background: var(--slate); color: var(--cream);
+            font-family: var(--head-font);
+            font-size: .68rem; font-weight: 700; line-height: 1.2; text-align: center;
+        }
+        .chip.amber { background: var(--amber); }
+        .chip.deep { background: var(--slate-deep); }
+        .chip.num { width: 2rem; height: 2rem; font-size: .8rem; }
+        .row-text { font-size: .9rem; }
+
+        /* ---- 矢印でつなぐ流れ ---- */
+        .steps { display: grid; gap: .45rem; align-items: stretch; }
+        .arrow { font-family: var(--head-font); color: var(--amber); font-weight: 700; font-size: 1.3rem; text-align: center; line-height: 1; }
+        .flowbox {
+            background: var(--tint); border-radius: .55rem; padding: .6rem .8rem;
+            display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+        }
+        .flowbox.alt { background: var(--tint-2); }
+        .flowbox.strong { background: var(--tint-strong); border: 1px solid var(--tint-border); }
+        .flowbox.warm { background: var(--cream); }
+        .flowbox.keyed { background: var(--cream); border: 1px solid var(--slate-deep); }
+        .flowbox .what { font-weight: 700; font-size: .9rem; }
+        .flowbox .what.plain { font-weight: 400; }
+        .flowbox .who { font-size: .72rem; color: var(--slate); white-space: nowrap; }
+        .flowbox .who.amber { color: var(--amber-ink); }
+        .flowbox .who.deep { color: var(--slate-deep); }
+        .down { color: var(--faint); text-align: center; font-size: .85rem; line-height: 1.2; margin: .25rem 0; }
+        .loop-label { font-size: .78rem; color: var(--ink-soft); text-align: center; margin: .5rem 0 0; }
+
+        /* ---- バー ---- */
+        .bar { background: var(--tint-strong); border-radius: .55rem; padding: .8rem 1rem; margin-top: 1rem; }
+        .bar.alt { background: var(--tint-2); }
+        .bar-lead { font-family: var(--head-font); font-weight: 700; font-size: 1.02rem; margin: 0; line-height: 1.5; }
+        .bar-sub { font-size: .78rem; color: var(--slate); margin: .35rem 0 0; }
+
+        /* ---- 番号付きの工程 ---- */
+        .proc { margin: 0; padding: 0; list-style: none; }
+        .proc li { margin-bottom: .75rem; }
+        .proc li:last-child { margin-bottom: 0; }
+        .proc .no { font-family: var(--head-font); font-weight: 700; color: var(--slate-deep); margin-right: .4rem; }
+        .proc .what { font-weight: 700; font-size: .88rem; }
+        .proc .desc { font-size: .8rem; line-height: 1.7; margin: .15rem 0 0; }
+        .tag {
+            display: inline-block; font-family: var(--head-font);
+            font-size: .65rem; font-weight: 700;
+            color: var(--slate); background: #FFFFFF;
+            border-radius: .25rem; padding: .05rem .35rem; margin-left: .35rem;
+            white-space: nowrap; vertical-align: .1em;
+        }
+        .card.strong .tag { background: #EDF4FB; }
+
+        /* ---- 参考文献 ---- */
+        .ref-title { font-weight: 700; font-size: .86rem; line-height: 1.55; margin: 0; }
+        .ref-id { font-size: .74rem; color: var(--slate); display: block; margin-top: .15rem; }
+        .ref-note { font-size: .78rem; line-height: 1.7; margin: .4rem 0 0; }
+
+        /* ---- 表紙 ---- */
+        .cover { padding: 2rem 0; }
+        /* 表紙では「検討中」を一番大きく置く（タイトルより上） */
+        .cover .kicker { font-size: 2.3rem; line-height: 1.25; letter-spacing: .1em; margin-bottom: .8rem; }
+        .cover h1 { font-family: var(--head-font); font-size: 1.9rem; font-weight: 700; line-height: 1.45; margin: 0 0 1rem; }
+        .cover .lead { font-size: 1rem; margin: 0 0 2.5rem; }
+        .cover .byline { font-size: .82rem; color: var(--ink-soft); margin: 0; }
+
+        /* ---- 発表者ノート ---- */
+        .note { margin-top: 1.3rem; padding: .8rem 1rem; background: var(--cream); border-radius: .55rem; }
+        .note-label {
+            display: block; font-family: var(--head-font);
+            font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+            color: var(--amber-ink); margin-bottom: .25rem;
+        }
+        .note p { font-size: .84rem; color: var(--ink-soft); margin: 0; line-height: 1.75; }
+
+        /* ---- 送り ---- */
+        .controls {
+            position: sticky; bottom: 0;
+            background: rgba(255,255,255,.94);
+            border-top: 1px solid var(--rule);
+            padding: .55rem 1rem calc(.55rem + env(safe-area-inset-bottom));
+            display: none;
+        }
+        .js .controls { display: block; }
+        .controls-inner { max-width: 72rem; margin: 0 auto; display: flex; align-items: center; gap: .7rem; }
+        .nav-btn {
+            font-family: var(--head-font); font-size: .85rem; font-weight: 700;
+            color: var(--slate-deep); background: var(--tint);
+            border: 0; border-radius: .4rem; padding: .5rem .9rem;
+            cursor: pointer; min-height: 2.5rem;
+        }
+        .nav-btn:hover { background: var(--tint-strong); }
+        .nav-btn:disabled { opacity: .35; cursor: default; }
+        .counter { font-family: var(--head-font); font-size: .8rem; font-weight: 700; color: var(--slate); margin: 0 auto; letter-spacing: .06em; }
+        .dots { display: none; gap: .3rem; }
+        .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--faint); border: 0; padding: 0; cursor: pointer; }
+        .dot.is-current { background: var(--amber); }
+
+        /* no-script のときはスライドを区切り線で並べる */
+        .slide + .slide { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 2rem; }
+        .js .slide + .slide { border-top: 0; margin-top: 0; padding-top: 0; }
+
+        /* ---- 画面が広いとき：元スライドの段組みに戻す ---- */
+        @media (min-width: 48rem) {
+            body { font-size: 17px; }
+            .stage { padding: 2.5rem 2rem 1.5rem; }
+            .slide h2 { font-size: 2rem; margin-bottom: 1.4rem; }
+            .cover { padding: 4rem 0; }
+            .cover h1 { font-size: 2.6rem; }
+            .cover .lead { font-size: 1.15rem; }
+            .kicker { font-size: .85rem; margin-bottom: .5rem; }
+            .cover .kicker { font-size: 3.2rem; margin-bottom: 1rem; }
+            .dots { display: flex; }
+
+            .two { grid-template-columns: 1fr 1fr; }
+            .three { grid-template-columns: repeat(3, 1fr); }
+            .four { grid-template-columns: repeat(4, 1fr); }
+            .six { grid-template-columns: repeat(3, 1fr); }
+            .refs { grid-template-columns: 1fr 1fr; }
+
+            .steps.h3 { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; }
+            .steps.h3 .arrow { font-size: 1.5rem; }
+            .loop { max-width: 26rem; margin: 0 auto; }
+            .twoflow { grid-template-columns: 1fr auto 1fr; align-items: start; gap: 1rem; }
+            .twoflow .arrow { align-self: center; }
+        }
+        @media (min-width: 64rem) {
+            .slide h2 { font-size: 2.2rem; }
+            .cover h1 { font-size: 3rem; }
+            .cover .kicker { font-size: 3.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="deck">
+<main class="stage" id="stage">
+
+    <section class="slide cover" id="s1" aria-label="スライド 1">
+        <p class="kicker">検討中</p>
+        <h1>機能性タンパク質設計サジェストAI研究</h1>
+        <p class="lead">目的の機能を持ったタンパク質のアミノ酸配列を推論する。</p>
+        <p class="byline">機能性タンパク質設計サジェストAI研究WG　｜　2026年10月</p>
+        <div class="note">
+            <span class="note-label">補足</span>
+            <p>機能要求から、どこにも無い配列を生成する。その鍵は生成器ではなく、何を良しとするかの定義にある、という構想です。</p>
+        </div>
+    </section>
+
+    <section class="slide" id="s2" aria-label="スライド 2">
+        <p class="kicker">出発点</p>
+        <h2>機能要求から、どこにも無い配列を生成する</h2>
+        <div class="grid two">
+            <div class="grid">
+                <div class="card">
+                    <p class="card-head muted">これではない</p>
+                    <p class="card-body">配列から機能を言い当てる（順方向）</p>
+                    <p class="card-body">既存タンパク質を検索して改変する</p>
+                </div>
+                <div class="card alt">
+                    <p class="card-head deep">これである</p>
+                    <p class="card-body">機能要求から、<br>どこにも無い配列を生成する</p>
+                </div>
+            </div>
+            <div>
+                <p class="sub" style="margin-top:0">既存を使うもの ／ 開発するもの</p>
+                <div class="row"><span class="chip">既存</span><span class="row-text">折り畳みの文法（自然界の統計）</span></div>
+                <div class="row"><span class="chip">既存</span><span class="row-text">生成器（RFdiffusion, ProteinMPNN 等）</span></div>
+                <div class="row"><span class="chip">既存</span><span class="row-text">構造予測・物理評価の計算</span></div>
+                <div class="row warm"><span class="chip amber">開発</span><span class="row-text">何を良しとするかの定義</span></div>
+            </div>
+        </div>
+        <p class="foot">配列が新しいことと、折り畳みの文法が新しいことは別である。新規性は、何を良しとするかの立て方から生まれる。</p>
+        <div class="note">
+            <span class="note-label">補足</span>
+            <p>生成器は既存を使います。</p>
+        </div>
+    </section>
+
+    <section class="slide" id="s3" aria-label="スライド 3">
+        <p class="kicker">構想の核</p>
+        <h2><span class="br">目的関数は生成の後工程ではなく、</span><span class="br">生成を操舵する舵である。</span></h2>
+        <div class="grid three">
+            <div class="card warm">
+                <p class="card-head deep">何を見るか</p>
+                <p class="card-body">目的関数が、候補群から何を選ぶかを決める</p>
+            </div>
+            <div class="card warm">
+                <p class="card-head deep">何を吐くか</p>
+                <p class="card-body">選ばれたものが、次に何を生成するかを決める</p>
+            </div>
+            <div class="card warm">
+                <p class="card-head deep">何が残るか</p>
+                <p class="card-body">その結果が、出てくる配列そのものになる</p>
+            </div>
+        </div>
+        <div class="note">
+            <span class="note-label">補足</span>
+            <p>評価を握ることは、生成を握ることと同義になる。だから評価に焦点を移すことは、生成を諦めることではありません。</p>
+        </div>
+    </section>
+
+    <section class="slide" id="s4" aria-label="スライド 4">
+        <p class="kicker">言語の推論が担う仕事</p>
+        <h2>機能要求と目的関数のあいだに、機序が要る</h2>
+        <div class="steps h3">
+            <div class="card">
+                <p class="card-head">機能要求</p>
+                <p class="card-body">欲しい機能</p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="card alt">
+                <p class="card-head">機序の言語化</p>
+                <p class="card-body">どの残基が、どの配置で、何をするから、その機能が出るのか</p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="card dark">
+                <p class="card-head">目的関数</p>
+                <p class="card-body">この機能が成り立っているとは、どういう状態を指すのか</p>
+            </div>
+        </div>
+        <div class="grid two" style="margin-top:1.3rem">
+            <div>
+                <p class="sub" style="margin-top:0">既存モデルから引き出せるもの</p>
+                <div class="row"><span class="chip deep">残基</span><span class="row-text">残基ごとの重要度（in-silico スキャン）</span></div>
+                <div class="row"><span class="chip deep">分布</span><span class="row-text">生成モデルが各位置で好んだアミノ酸の確率分布</span></div>
+                <div class="row"><span class="chip deep">配置</span><span class="row-text">構造上の配置・露出・近傍関係</span></div>
+            </div>
+            <div class="card warm">
+                <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem">
+                    <span class="chip amber">但し</span>
+                    <span class="card-head amber" style="margin:0">モデルは物理を解いていない</span>
+                </div>
+                <p class="card-body">進化の統計を圧縮しているだけで、「ここが効く」は言えても「なぜ効くか」は言っていない。その橋渡しが推論の仕事。</p>
+            </div>
+        </div>
+        <div class="note">
+            <span class="note-label">補足</span>
+            <p>機序が言語化できれば、目的関数が書けます。</p>
+        </div>
+    </section>
+
+    <section class="slide" id="s5" aria-label="スライド 5">
+        <p class="kicker">プロセス</p>
+        <h2>機能要求から配列まで、1サイクルで何が起きるか</h2>
+        <div class="grid four">
+            <div class="card">
+                <p class="card-head">定義</p>
+                <ol class="proc">
+                    <li><span class="no">1</span><span class="what">機能要求の受理</span><span class="tag">言語の推論</span>
+                        <p class="desc">条件（pH・温度・共存物質・時間）込みで、何ができれば成功かを書き取る</p></li>
+                    <li><span class="no">2</span><span class="what">機序の推論</span><span class="tag">言語の推論</span>
+                        <p class="desc">その機能が成り立つ理由を、残基・配置・動きの言葉へ分解する</p></li>
+                    <li><span class="no">3</span><span class="what">目的関数の生成</span><span class="tag">言語の推論</span>
+                        <p class="desc">機序を、評価軸・重み・足切り条件へ翻訳する</p></li>
+                    <li><span class="no">4</span><span class="what">設計仕様への変換</span><span class="tag">言語の推論</span>
+                        <p class="desc">モチーフ、ホットスポット残基、距離・角度、長さ、界面へ</p></li>
+                </ol>
+            </div>
+            <div class="card strong">
+                <p class="card-head">生成</p>
+                <ol class="proc">
+                    <li><span class="no">5</span><span class="what">骨格生成 → 配列設計</span><span class="tag">配列の推論</span>
+                        <p class="desc">RFdiffusion・ProteinMPNN 等、既存の学習済みモデルが配列を出す</p></li>
+                </ol>
+            </div>
+            <div class="card">
+                <p class="card-head">評価</p>
+                <ol class="proc">
+                    <li><span class="no">6</span><span class="what">構造・物理評価</span><span class="tag">構造の推論</span>
+                        <p class="desc">構造予測、自己整合性、安定性、界面の評価</p></li>
+                    <li><span class="no">7</span><span class="what">採点と選抜</span><span class="tag">計算</span>
+                        <p class="desc">目的関数で多目的に採点し、足切りと多様性確保で絞る</p></li>
+                    <li><span class="no">8</span><span class="what">失敗解析</span><span class="tag">言語の推論</span>
+                        <p class="desc">落ちた候補が、どの軸で落ちたかを言語化する</p></li>
+                </ol>
+            </div>
+            <div class="card">
+                <p class="card-head">蓄積と更新</p>
+                <ol class="proc">
+                    <li><span class="no">9</span><span class="what">バンクへ書き戻し</span><span class="tag">言語の推論</span>
+                        <p class="desc">効いた軸・効かなかった軸を履歴として残す</p></li>
+                    <li><span class="no">10</span><span class="what">評価軸の更新</span><span class="tag">言語の推論</span>
+                        <p class="desc">次サイクルの「良い」を書き換える</p></li>
+                    <li><span class="no">11</span><span class="what">ウェットへの受け渡し</span><span class="tag">言語の推論</span>
+                        <p class="desc">発現系・アッセイ仕様・測定プロトコルの原案を出す</p></li>
+                </ol>
+            </div>
+        </div>
+        <p class="foot">1〜10 が 1 サイクル。11 はサイクルの外へ出る口。<br>
+        言語の推論 ＝ 機序・目的関数・失敗を言葉にする　／　配列の推論 ＝ 骨格と配列そのものを想像する　／　構造の推論 ＝ 配列から構造と物性を予測する　／　計算 ＝ 推論を使わない処理</p>
+    </section>
+
+    <section class="slide" id="s6" aria-label="スライド 6">
+        <p class="kicker">機能</p>
+        <h2>何を開発し、何を既存で済ませるか</h2>
+        <div class="grid six">
+            <div class="card">
+                <p class="card-head">入口　開発</p>
+                <ul>
+                    <li>機能要求スペック（自然言語＋構造化）<span class="tag">言語の推論</span></li>
+                    <li>機序推論エンジン（文献・DB参照、根拠リンク必須）<span class="tag">言語の推論</span></li>
+                </ul>
+            </div>
+            <div class="card strong">
+                <p class="card-head">中核　開発</p>
+                <ul>
+                    <li>目的関数コンパイラ ― 機序からスコア関数と制約を生成<span class="tag">言語の推論</span></li>
+                    <li>設計制約生成器 ― 機序を生成器への拘束条件へ<span class="tag">言語の推論</span></li>
+                    <li>目的関数のバージョン管理 ― どの版の「良い」で選んだか</li>
+                </ul>
+            </div>
+            <div class="card">
+                <p class="card-head">生成・評価　既存</p>
+                <ul>
+                    <li>生成器アダプタ（モデルを差し替え可能にする薄い層）<span class="tag">配列の推論</span></li>
+                    <li>評価器オーケストレータ（予測・物理計算のパイプライン）<span class="tag">構造の推論</span></li>
+                    <li>多目的選抜（パレート選択、閾値、多様性確保）<span class="tag">計算</span></li>
+                </ul>
+            </div>
+            <div class="card">
+                <p class="card-head">蓄積　開発</p>
+                <ul>
+                    <li>生体部品バンク（Function / Activity / Stability / Environment / Assay / Failure）</li>
+                    <li>失敗記録スキーマ（否定が否定として読める形式）<span class="tag">言語の推論</span></li>
+                    <li>来歴記録（どの入力・どの版で出た候補か）</li>
+                </ul>
+            </div>
+            <div class="card">
+                <p class="card-head">制御　開発</p>
+                <ul>
+                    <li>能動学習・探索制御（次に何を生成するか）<span class="tag">計算</span></li>
+                    <li>メタ評価（目的関数の立て方そのものを比較する）<span class="tag">言語の推論</span></li>
+                </ul>
+            </div>
+            <div class="card">
+                <p class="card-head">外周　既存＋外部</p>
+                <ul>
+                    <li>実験接続（発現容易性、合成制約、アッセイ設計）<span class="tag">言語の推論</span></li>
+                    <li>バイオセキュリティ審査への接続</li>
+                    <li>再現性基盤（実行ログ、版の固定）</li>
+                </ul>
+            </div>
+        </div>
+        <p class="foot">開発は目的関数まわりと蓄積層。生成・評価は既存を束ねる層。　言語の推論 と記した部品が、学習済みモデルの推論を使うところ。</p>
+    </section>
+
+    <section class="slide" id="s7" aria-label="スライド 7">
+        <p class="kicker">生体部品バンク</p>
+        <h2>バンクは検索の前ではなく、ループの中に入る</h2>
+        <div class="loop">
+            <p class="card-head muted" style="text-align:center">ループの中</p>
+            <div class="flowbox strong"><span class="what plain">生成 → 評価</span></div>
+            <p class="down" aria-hidden="true">↓</p>
+            <div class="flowbox keyed"><span class="what" style="color:var(--slate-deep)">何が効いたかをバンクへ</span></div>
+            <p class="down" aria-hidden="true">↓</p>
+            <div class="flowbox strong"><span class="what plain">次の評価軸が変わる</span></div>
+            <p class="down" aria-hidden="true">↓</p>
+            <div class="flowbox strong"><span class="what plain">次の生成が変わる</span></div>
+            <p class="loop-label">ループ</p>
+        </div>
+        <div class="bar">
+            <p class="bar-lead">バンクはデータベースではなく、目的関数の原料置き場である</p>
+            <p class="bar-sub">Function / Activity / Stability / Environment / Assay / Failure ― 検索インデックスではなく、評価の学習履歴になる</p>
+        </div>
+        <div class="note">
+            <span class="note-label">補足</span>
+            <p>公開情報に失敗データがほぼ無いことは欠損ではなく、評価が浅い理由の一端です。</p>
+        </div>
+    </section>
+
+    <section class="slide" id="s8" aria-label="スライド 8">
+        <p class="kicker">全体像</p>
+        <h2>生成が目的、推論が評価を書き、バンクが原料を溜める</h2>
+        <div class="grid twoflow">
+            <div>
+                <div class="flowbox"><span class="what">機能要求</span></div>
+                <p class="down" aria-hidden="true">↓</p>
+                <div class="flowbox alt"><span class="what">機序の推論</span><span class="who deep">推論</span></div>
+                <p class="down" aria-hidden="true">↓</p>
+                <div class="flowbox strong"><span class="what">目的関数＝「良い」の定義</span><span class="who">推論（中心）</span></div>
+                <p class="down" aria-hidden="true">↓</p>
+                <div class="flowbox"><span class="what">生成（既存モデル）</span><span class="who">既存</span></div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div>
+                <div class="flowbox"><span class="what">候補群</span></div>
+                <p class="down" aria-hidden="true">↓</p>
+                <div class="flowbox strong"><span class="what">深い多面的評価</span><span class="who">推論（空白）</span></div>
+                <p class="down" aria-hidden="true">↓</p>
+                <div class="flowbox warm"><span class="what">何が効き、何が落ちたかをバンクへ</span><span class="who amber">バンク</span></div>
+                <p class="down" aria-hidden="true">↓</p>
+                <div class="flowbox"><span class="what">評価軸の更新</span><span class="who deep">↻　次の生成へ</span></div>
+            </div>
+        </div>
+        <div class="bar alt">
+            <p class="bar-lead">三つが一本になる ― 生成が目的、推論が評価を書き、バンクがその原料を溜める</p>
+        </div>
+    </section>
+
+    <section class="slide" id="s9" aria-label="スライド 9">
+        <p class="kicker">原理的な制約</p>
+        <h2>先に認めておくべき三つ</h2>
+        <div class="grid three">
+            <div class="card">
+                <span class="chip amber num">1</span>
+                <p class="card-head" style="margin-top:.6rem">推論だけでは折り畳みを判定できない</p>
+                <p class="card-body">配置を実現する鎖が実際に折り畳むかは、残基間の非局所的な相互作用の総和で決まる。読んで判断できる対象ではなく、計算するしかない。</p>
+            </div>
+            <div class="card">
+                <span class="chip amber num">2</span>
+                <p class="card-head" style="margin-top:.6rem">機序は解ではなく制約である</p>
+                <p class="card-body">機序が分かっても、それを実現する骨格は無数にある。機序が与えるのは満たすべき条件であって、答えではない。</p>
+            </div>
+            <div class="card">
+                <span class="chip amber num">3</span>
+                <p class="card-head" style="margin-top:.6rem">引き出せる機序には天井がある</p>
+                <p class="card-body">モデルの訓練データは自然界であり、引き出せる機序は自然界に存在する解法の範囲にとどまる。越え方は、既知の機序を組み替える、条件を変えて適用すること。</p>
+            </div>
+        </div>
+        <p class="foot">PROTEAN が再折り畳みの失敗をボトルネックに挙げているのは、1 の実測値にあたる</p>
+    </section>
+
+    <section class="slide" id="s10" aria-label="スライド 10">
+        <p class="kicker">先行研究・ベンチマーク</p>
+        <h2>いま何がどこまで確かめられているか</h2>
+        <div class="grid refs">
+            <div class="card">
+                <p class="ref-title">PROTEAN: Beyond De Novo Generation — Can LLM Agents Perform Text-Guided Protein Structure Editing?<span class="ref-id">arXiv:2610.17765</span></p>
+                <p class="ref-note">自然言語の指示で既存構造を局所編集できるかのベンチマーク。指示を制約へ翻訳する部分は既に正確だが、端から端まで通る率は 7.0% から。詰まりは対象外領域への波及と再折り畳みの失敗。</p>
+            </div>
+            <div class="card">
+                <p class="ref-title">Benchmarking and behavioral characterization of LLM agents for protein design（BioDesignBench）<span class="ref-id">bioRxiv / Duke, 2026</span></p>
+                <p class="ref-note">抗体・酵素・結合体など76課題でLLMエージェントを評価。ツール選択は妥当だが、候補の評価が浅く、比較せず早く探索を止める。多面的な評価を課すと成績が大きく改善する。</p>
+            </div>
+            <div class="card">
+                <p class="ref-title">ProteinMCP: An Agentic AI Framework for Autonomous Protein Engineering<span class="ref-id">bioRxiv 2026.03.11.711149</span></p>
+                <p class="ref-note">タンパク質ツールを MCP サーバとして登録し、ワークフローとして連結する実装フレームワーク。結合体設計・ナノボディ設計などの手順を同梱する。</p>
+            </div>
+            <div class="card">
+                <p class="ref-title">Agentic BAIM–LLM Evaluation (ABLE): Benchmarking LLM Use of Protein Design Tools<span class="ref-id">arXiv:2609.05818 / NeurIPS 2025</span></p>
+                <p class="ref-note">LLMが既存の設計ツールをどう使うかを測るベンチマーク。</p>
+            </div>
+            <div class="card">
+                <p class="ref-title">PDAgent: An LLM-Driven Autonomous Agent Framework Towards In Silico Protein Design via Directed Mutation<span class="ref-id">ICML 2026</span></p>
+                <p class="ref-note">自然言語の要求から、テンプレートに保存度を踏まえた変異を入れて7つの物性を最適化する。100課題で制約充足 91.9%、平均 pLDDT 87.7 と報告。</p>
+            </div>
+            <div class="card">
+                <p class="ref-title">Automating De Novo Protein Design via LLM-Based Multi-agent Systems（Protogenix）<span class="ref-id">Springer, 2026</span></p>
+                <p class="ref-note">Chroma で生成、OmegaFold で構造予測、ANM で力学評価を LangGraph で繋いだマルチエージェント。改訂込みで 95% が成功と報告。</p>
+            </div>
+            <div class="card">
+                <p class="ref-title">Protein Design with Agent Rosetta: A Case Study for Specialized Scientific Agents<span class="ref-id">arXiv:2603.15952</span></p>
+                <p class="ref-note">LLMエージェントに Rosetta を操作させる。非標準アミノ酸でも専門手法と同等。素のプロンプトでは有効な操作を出せず、環境の作り込みが要という結論。</p>
+            </div>
+        </div>
+        <p class="foot">PROTEAN は再折り畳みの失敗を、BioDesignBench は評価の浅さを、それぞれ主な詰まりとして挙げている。</p>
+    </section>
+
+</main>
+
+<div class="controls">
+    <div class="controls-inner">
+        <button class="nav-btn" id="prev" type="button">‹ 前</button>
+        <span class="counter" id="counter">01 / 10</span>
+        <span class="dots" id="dots"></span>
+        <button class="nav-btn" id="next" type="button">次 ›</button>
+    </div>
+</div>
+</div>
+
+<script>
+(function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    if (!slides.length) { return; }
+    document.documentElement.classList.add('js');
+
+    var prev = document.getElementById('prev');
+    var next = document.getElementById('next');
+    var counter = document.getElementById('counter');
+    var dots = document.getElementById('dots');
+    var current = 0;
+
+    slides.forEach(function (slide, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot';
+        dot.setAttribute('aria-label', (i + 1) + ' 枚目へ');
+        dot.addEventListener('click', function () { show(i); });
+        dots.appendChild(dot);
+    });
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function show(i, skipHash) {
+        current = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach(function (slide, n) {
+            slide.classList.toggle('is-current', n === current);
+        });
+        Array.prototype.forEach.call(dots.children, function (dot, n) {
+            dot.classList.toggle('is-current', n === current);
+        });
+        counter.textContent = pad(current + 1) + ' / ' + pad(slides.length);
+        prev.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        if (!skipHash) { history.replaceState(null, '', '#' + slides[current].id); }
+        window.scrollTo(0, 0);
+    }
+
+    function fromHash() {
+        var hash = window.location.hash;
+        var found = 0;
+        slides.forEach(function (s, i) { if ('#' + s.id === hash) { found = i; } });
+        show(found, true);
+    }
+
+    prev.addEventListener('click', function () { show(current - 1); });
+    next.addEventListener('click', function () { show(current + 1); });
+    window.addEventListener('hashchange', fromHash);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') { return; }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(current + 1); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(current - 1); e.preventDefault(); }
+        else if (e.key === 'Home') { show(0); e.preventDefault(); }
+        else if (e.key === 'End') { show(slides.length - 1); e.preventDefault(); }
+    });
+
+    var touchX = null, touchY = null;
+    document.addEventListener('touchstart', function (e) {
+        touchX = e.changedTouches[0].clientX;
+        touchY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+        if (touchX === null) { return; }
+        var dx = e.changedTouches[0].clientX - touchX;
+        var dy = e.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            show(current + (dx < 0 ? 1 : -1));
+        }
+        touchX = touchY = null;
+    }, { passive: true });
+
+    fromHash();
+}());
+</script>
+</body>
+</html>
