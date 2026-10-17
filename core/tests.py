@@ -1,6 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from .models import Issue, Project
+
 
 class SlidesViewTests(TestCase):
     def setUp(self):
@@ -70,3 +72,170 @@ class SlidesViewTests(TestCase):
         self.assertContains(self.response, 'id="next"')
         self.assertContains(self.response, 'id="counter"')
         self.assertContains(self.response, 'id="dots"')
+
+
+class TrackerTestCase(TestCase):
+    def setUp(self):
+        self.project = Project.objects.create(
+            name='設計サジェスト基盤', identifier='suggest')
+        self.other = Project.objects.create(
+            name='生体部品バンク', identifier='bank')
+        self.open_issue = Issue.objects.create(
+            project=self.project, subject='目的関数コンパイラの素案',
+            tracker=Issue.Tracker.FEATURE, status=Issue.Status.IN_PROGRESS,
+            priority=Issue.Priority.HIGH, assignee='hirahira', done_ratio=40,
+        )
+        self.closed_issue = Issue.objects.create(
+            project=self.other, subject='失敗記録スキーマの調査',
+            tracker=Issue.Tracker.SUPPORT, status=Issue.Status.CLOSED,
+        )
+
+
+class IssueListTests(TrackerTestCase):
+    def test_list_is_shown(self):
+        response = self.client.get(reverse('core:issue_list'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/tracker/issue_list.html')
+
+    def test_open_issues_only_by_default(self):
+        response = self.client.get(reverse('core:issue_list'))
+        self.assertContains(response, '目的関数コンパイラの素案')
+        self.assertNotContains(response, '失敗記録スキーマの調査')
+
+    def test_closed_state_shows_closed_issues(self):
+        response = self.client.get(reverse('core:issue_list'), {'state': 'closed'})
+        self.assertContains(response, '失敗記録スキーマの調査')
+        self.assertNotContains(response, '目的関数コンパイラの素案')
+
+    def test_all_state_shows_everything(self):
+        response = self.client.get(reverse('core:issue_list'), {'state': 'all'})
+        self.assertContains(response, '目的関数コンパイラの素案')
+        self.assertContains(response, '失敗記録スキーマの調査')
+
+    def test_filter_by_project(self):
+        response = self.client.get(
+            reverse('core:issue_list'),
+            {'state': 'all', 'project': self.other.pk},
+        )
+        self.assertContains(response, '失敗記録スキーマの調査')
+        self.assertNotContains(response, '目的関数コンパイラの素案')
+
+    def test_filter_by_assignee_is_partial(self):
+        response = self.client.get(
+            reverse('core:issue_list'), {'state': 'all', 'assignee': 'hira'})
+        self.assertContains(response, '目的関数コンパイラの素案')
+        self.assertNotContains(response, '失敗記録スキーマの調査')
+
+    def test_sorting_by_subject(self):
+        response = self.client.get(
+            reverse('core:issue_list'), {'state': 'all', 'sort': 'subject'})
+        subjects = [issue.subject for issue in response.context['issues']]
+        self.assertEqual(subjects, sorted(subjects))
+
+    def test_unknown_sort_key_falls_back(self):
+        response = self.client.get(
+            reverse('core:issue_list'), {'sort': 'drop table'})
+        self.assertEqual(response.status_code, 200)
+
+
+class IssueDetailTests(TrackerTestCase):
+    def test_detail_is_shown(self):
+        response = self.client.get(self.open_issue.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '目的関数コンパイラの素案')
+        self.assertContains(response, '進行中')
+        self.assertContains(response, 'hirahira')
+
+
+class IssueEditingTests(TrackerTestCase):
+    def test_create_issue(self):
+        response = self.client.post(reverse('core:issue_create'), {
+            'project': self.project.pk,
+            'tracker': Issue.Tracker.BUG,
+            'subject': '評価器オーケストレータが落ちる',
+            'description': '長い入力でタイムアウトする。',
+            'status': Issue.Status.NEW,
+            'priority': Issue.Priority.URGENT,
+            'assignee': '',
+            'done_ratio': 0,
+        })
+        self.assertEqual(response.status_code, 302)
+        issue = Issue.objects.get(subject='評価器オーケストレータが落ちる')
+        self.assertEqual(issue.project, self.project)
+
+    def test_update_issue(self):
+        response = self.client.post(
+            reverse('core:issue_update', args=[self.open_issue.pk]), {
+                'project': self.project.pk,
+                'tracker': self.open_issue.tracker,
+                'subject': self.open_issue.subject,
+                'description': '',
+                'status': Issue.Status.RESOLVED,
+                'priority': self.open_issue.priority,
+                'assignee': 'hirahira',
+                'done_ratio': 100,
+            })
+        self.assertEqual(response.status_code, 302)
+        self.open_issue.refresh_from_db()
+        self.assertEqual(self.open_issue.status, Issue.Status.RESOLVED)
+        self.assertFalse(self.open_issue.is_open)
+
+    def test_due_date_before_start_date_is_rejected(self):
+        response = self.client.post(reverse('core:issue_create'), {
+            'project': self.project.pk,
+            'tracker': Issue.Tracker.FEATURE,
+            'subject': '順番のおかしい日付',
+            'description': '',
+            'status': Issue.Status.NEW,
+            'priority': Issue.Priority.NORMAL,
+            'assignee': '',
+            'start_date': '2026-10-20',
+            'due_date': '2026-10-10',
+            'done_ratio': 0,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(
+            response.context['form'], 'due_date', '期日は開始日より後にしてください。')
+
+    def test_delete_issue(self):
+        response = self.client.post(
+            reverse('core:issue_delete', args=[self.closed_issue.pk]))
+        self.assertRedirects(response, reverse('core:issue_list'))
+        self.assertFalse(Issue.objects.filter(pk=self.closed_issue.pk).exists())
+
+
+class ProjectViewTests(TrackerTestCase):
+    def test_project_list_counts_issues(self):
+        response = self.client.get(reverse('core:project_list'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '設計サジェスト基盤')
+        projects = {p.identifier: p for p in response.context['projects']}
+        self.assertEqual(projects['suggest'].open_count, 1)
+        self.assertEqual(projects['bank'].open_count, 0)
+        self.assertEqual(projects['bank'].total_count, 1)
+
+    def test_project_detail_lists_its_issues(self):
+        response = self.client.get(self.project.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '目的関数コンパイラの素案')
+        self.assertNotContains(response, '失敗記録スキーマの調査')
+
+    def test_create_project(self):
+        response = self.client.post(reverse('core:project_create'), {
+            'name': '実験接続', 'identifier': 'wetlab', 'description': '',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Project.objects.filter(identifier='wetlab').exists())
+
+
+class NoCrossLinkTests(TrackerTestCase):
+    """スライドと管理画面は相互にリンクしない。"""
+
+    def test_slides_do_not_link_to_the_tracker(self):
+        html = self.client.get(reverse('core:slides')).content.decode()
+        self.assertNotIn(reverse('core:issue_list'), html)
+        self.assertNotIn(reverse('core:project_list'), html)
+
+    def test_tracker_does_not_link_to_the_slides(self):
+        html = self.client.get(reverse('core:issue_list')).content.decode()
+        self.assertNotIn('href="/"', html)
