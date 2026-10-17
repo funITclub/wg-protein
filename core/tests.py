@@ -88,6 +88,7 @@ class TrackerTestCase(TestCase):
         self.closed_issue = Issue.objects.create(
             project=self.other, subject='失敗記録スキーマの調査',
             tracker=Issue.Tracker.SUPPORT, status=Issue.Status.CLOSED,
+            assignee='yamada',
         )
 
 
@@ -156,7 +157,7 @@ class IssueEditingTests(TrackerTestCase):
             'description': '長い入力でタイムアウトする。',
             'status': Issue.Status.NEW,
             'priority': Issue.Priority.URGENT,
-            'assignee': '',
+            'assignee': 'yamada',
             'done_ratio': 0,
         })
         self.assertEqual(response.status_code, 302)
@@ -188,7 +189,7 @@ class IssueEditingTests(TrackerTestCase):
             'description': '',
             'status': Issue.Status.NEW,
             'priority': Issue.Priority.NORMAL,
-            'assignee': '',
+            'assignee': 'yamada',
             'start_date': '2026-10-20',
             'due_date': '2026-10-10',
             'done_ratio': 0,
@@ -196,6 +197,44 @@ class IssueEditingTests(TrackerTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFormError(
             response.context['form'], 'due_date', '期日は開始日より後にしてください。')
+
+    def test_assignee_is_required(self):
+        response = self.client.post(reverse('core:issue_create'), {
+            'project': self.project.pk,
+            'tracker': Issue.Tracker.FEATURE,
+            'subject': '担当者のないチケット',
+            'description': '',
+            'status': Issue.Status.NEW,
+            'priority': Issue.Priority.NORMAL,
+            'assignee': '',
+            'done_ratio': 0,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(
+            response.context['form'], 'assignee', 'このフィールドは必須です。')
+        self.assertFalse(Issue.objects.filter(subject='担当者のないチケット').exists())
+
+    def test_assignee_is_free_text(self):
+        """選択式ではなく、好きな文字列を入れられる。"""
+        response = self.client.post(reverse('core:issue_create'), {
+            'project': self.project.pk,
+            'tracker': Issue.Tracker.FEATURE,
+            'subject': '自由入力の担当者',
+            'description': '',
+            'status': Issue.Status.NEW,
+            'priority': Issue.Priority.NORMAL,
+            'assignee': '生成チーム（当番制）',
+            'done_ratio': 0,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            Issue.objects.get(subject='自由入力の担当者').assignee, '生成チーム（当番制）')
+
+    def test_filtering_by_assignee_stays_optional(self):
+        """一覧の絞り込みでは担当者は任意。"""
+        response = self.client.get(reverse('core:issue_list'), {'state': 'all'})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context['filter_form'].fields['assignee'].required)
 
     def test_delete_issue(self):
         response = self.client.post(

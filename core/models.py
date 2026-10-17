@@ -69,7 +69,7 @@ class Issue(models.Model):
     priority = models.CharField(
         '優先度', max_length=20, choices=Priority.choices, default=Priority.NORMAL,
     )
-    assignee = models.CharField('担当者', max_length=50, blank=True)
+    assignee = models.CharField('担当者', max_length=50)
     start_date = models.DateField('開始日', null=True, blank=True)
     due_date = models.DateField('期日', null=True, blank=True)
     done_ratio = models.PositiveSmallIntegerField('進捗率', default=0)
