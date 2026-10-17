@@ -11,6 +11,9 @@ class Project(models.Model):
     created_at = models.DateTimeField('登録日', auto_now_add=True)
 
     class Meta:
+        # 共有DBを向いてもテーブル名が衝突しないよう db_table を明示する
+        # （会の決まり。homepage の catalog/models.py と同じ）。
+        db_table = 'funitclub_tracker_project'
         verbose_name = 'プロジェクト'
         verbose_name_plural = 'プロジェクト'
         ordering = ['name']
@@ -77,6 +80,7 @@ class Issue(models.Model):
     updated_at = models.DateTimeField('更新日', auto_now=True)
 
     class Meta:
+        db_table = 'funitclub_tracker_issue'
         verbose_name = 'チケット'
         verbose_name_plural = 'チケット'
         ordering = ['-updated_at']
