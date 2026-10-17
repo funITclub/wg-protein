@@ -16,6 +16,7 @@ class IndexViewTests(TestCase):
 class SlidesViewTests(TestCase):
     def setUp(self):
         self.response = self.client.get(reverse('core:slides'))
+        self.html = self.response.content.decode()
 
     def test_slides_page_is_shown(self):
         self.assertEqual(self.response.status_code, 200)
@@ -29,15 +30,15 @@ class SlidesViewTests(TestCase):
         )
 
     def test_every_slide_has_a_section(self):
-        """スライド 1 枚＝1 セクション。表紙のほかに 9 枚ぶんの section がある。"""
-        self.assertEqual(self.response.content.decode().count('<section class="slide"'), 9)
-        for anchor in range(2, 11):
-            self.assertContains(self.response, 'id="s{}"'.format(anchor))
+        """スライド 1 枚＝1 セクション。表紙を含めて 10 枚ぶん。"""
+        self.assertEqual(self.html.count('<section class="slide'), 10)
+        for number in range(1, 11):
+            self.assertContains(self.response, 'id="s{}"'.format(number))
 
     def test_each_slide_heading_is_shown(self):
         headings = [
             '機能要求から、どこにも無い配列を生成する',
-            '目的関数は生成の後工程ではなく、生成を操舵する舵である。',
+            '生成を操舵する舵である。',
             '機能要求と目的関数のあいだに、機序が要る',
             '機能要求から配列まで、1サイクルで何が起きるか',
             '何を開発し、何を既存で済ませるか',
@@ -49,9 +50,15 @@ class SlidesViewTests(TestCase):
         for heading in headings:
             self.assertContains(self.response, heading)
 
+    def test_each_slide_keeps_its_kicker(self):
+        for kicker in ['出発点', '構想の核', '言語の推論が担う仕事', 'プロセス',
+                       '機能', '生体部品バンク', '全体像', '原理的な制約',
+                       '先行研究・ベンチマーク']:
+            self.assertContains(self.response, '>{}</p>'.format(kicker))
+
     def test_speaker_notes_are_shown_as_supplements(self):
         """発表者ノートがあるスライドは、補足として本文の下に出す。"""
-        self.assertContains(self.response, '補足', count=5)
+        self.assertEqual(self.html.count('note-label'), 6)  # CSS 1 + 本文 5
         self.assertContains(self.response, '生成器は既存を使います。')
         self.assertContains(
             self.response,
@@ -61,9 +68,18 @@ class SlidesViewTests(TestCase):
     def test_is_mobile_friendly(self):
         self.assertContains(self.response, 'name="viewport"')
 
-    def test_uses_the_wg_colours(self):
-        self.assertContains(self.response, '#001E3C')
-        self.assertContains(self.response, '#5BB8FF')
+    def test_keeps_the_deck_palette(self):
+        """配色は元 pptx のテーマ FunctionToSequence から取る。"""
+        for colour in ['#FFFFFF', '#1E2733', '#5A7187', '#2B3A49',
+                       '#EEF3F9', '#D9E6F4', '#FCF1DE', '#E9A23B']:
+            self.assertContains(self.response, colour)
+
+    def test_has_slide_navigation(self):
+        """プレゼン風のページ送り。"""
+        self.assertContains(self.response, 'id="prev"')
+        self.assertContains(self.response, 'id="next"')
+        self.assertContains(self.response, 'id="counter"')
+        self.assertContains(self.response, 'id="dots"')
 
     def test_links_back_to_the_index(self):
         self.assertContains(self.response, 'href="{}"'.format(reverse('core:index')))
