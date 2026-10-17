@@ -41,7 +41,7 @@ class SlidesViewTests(TestCase):
             self.assertContains(self.response, heading)
 
     def test_each_slide_keeps_its_kicker(self):
-        for kicker in ['構想', '出発点', '構想の核', '言語の推論が担う仕事', 'プロセス',
+        for kicker in ['検討中', '出発点', '構想の核', '言語の推論が担う仕事', 'プロセス',
                        '機能', '生体部品バンク', '全体像', '原理的な制約',
                        '先行研究・ベンチマーク']:
             self.assertContains(self.response, '>{}</p>'.format(kicker))
