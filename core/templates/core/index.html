@@ -16,7 +16,8 @@
             margin: 4rem auto;
             padding: 0 1rem;
         }
-        h1 { color: #5BB8FF; }
+        h1, h2 { color: #5BB8FF; }
+        a { color: #5BB8FF; }
     </style>
 </head>
 <body>
@@ -24,6 +25,8 @@
     <h1>WG のアプリ</h1>
     <p>fun IT club の WG テンプレートから作ったアプリです。</p>
     <p>このページは <code>core/templates/core/index.html</code> にあります。書き換えて始めましょう。</p>
+    <h2>発表資料</h2>
+    <p><a href="{% url 'core:slides' %}">機能性タンパク質設計サジェストAI研究</a>（2026年10月）</p>
 </main>
 </body>
 </html>

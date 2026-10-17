@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>機能性タンパク質設計サジェストAI研究 | fun IT club</title>
+    <style>
+        :root {
+            --bg: #001E3C;
+            --bg-card: #01294f;
+            --bg-card-soft: #002e59;
+            --accent: #5BB8FF;
+            --fg: #eaf2fb;
+            --fg-muted: #a9c3de;
+            --line: #0d3c6a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font-family: "Hiragino Kaku Gothic ProN", Meiryo, system-ui, sans-serif;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        a { color: var(--accent); }
+        .wrap { max-width: 44rem; margin: 0 auto; padding: 0 1.1rem 5rem; }
+        header.hero { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid #0d3c6a; }
+        header.hero h1 {
+            font-size: 1.9rem; font-weight: 700; line-height: 1.45;
+            margin: 0 0 1rem; color: var(--accent);
+        }
+        .lead { font-size: 1.05rem; margin: 0 0 1.2rem; }
+        .meta { color: var(--fg-muted); font-size: .85rem; margin: 0; }
+        nav.toc { margin: 2rem 0 0; }
+        nav.toc h2 { font-size: .8rem; letter-spacing: .14em; color: var(--fg-muted); margin: 0 0 .6rem; }
+        nav.toc ol { margin: 0; padding-left: 1.3rem; }
+        nav.toc li { margin-bottom: .2rem; }
+        section.slide { padding: 2.8rem 0 .5rem; border-bottom: 1px solid #0d3c6a; }
+        .kicker {
+            display: inline-block; font-size: .75rem; letter-spacing: .14em;
+            color: var(--accent); border: 1px solid #16507f; border-radius: 999px;
+            padding: .15rem .7rem; margin-bottom: .9rem;
+        }
+        section.slide h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.5; margin: 0 0 1rem; }
+        h3 { font-size: 1rem; font-weight: 700; color: var(--accent); margin: 1.6rem 0 .5rem; }
+        p { margin: 0 0 1rem; }
+        ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+        li { margin-bottom: .35rem; }
+        .card {
+            background: var(--bg-card); border-radius: .7rem;
+            padding: 1rem 1.1rem; margin: 0 0 .8rem;
+        }
+        .card .label { font-weight: 700; color: var(--accent); display: block; margin-bottom: .2rem; }
+        .card p:last-child { margin-bottom: 0; }
+        .steps { list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: none; }
+        .steps li { background: var(--bg-card); border-radius: .7rem; padding: .9rem 1rem; margin-bottom: .6rem; }
+        .steps .no { font-weight: 700; color: var(--accent); margin-right: .5rem; }
+        .tag {
+            display: inline-block; font-size: .7rem; letter-spacing: .06em;
+            background: #0d3c6a; color: var(--fg-muted);
+            border-radius: .3rem; padding: .05rem .45rem; margin-left: .4rem;
+            vertical-align: .08em; white-space: nowrap;
+        }
+        .flow { list-style: none; padding: 0; margin: 0 0 1rem; }
+        .flow li { padding: .55rem 0; }
+        .flow li + li { border-top: 1px solid #0d3c6a; }
+        .flow .arrow { color: var(--fg-muted); display: block; font-size: .8rem; }
+        .pull {
+            border-left: 3px solid var(--accent); padding: .2rem 0 .2rem .9rem;
+            color: var(--fg); font-weight: 700; margin: 1.2rem 0;
+        }
+        .note {
+            margin: 1.4rem 0 .5rem; padding: .9rem 1rem;
+            background: var(--bg-card-soft); border-radius: .7rem;
+        }
+        .note .note-label {
+            display: block; font-size: .72rem; letter-spacing: .14em;
+            color: var(--fg-muted); margin-bottom: .35rem;
+        }
+        .note p { margin: 0; color: var(--fg-muted); font-size: .95rem; }
+        .ref { margin-bottom: 1.1rem; }
+        .ref .ref-title { font-weight: 700; display: block; }
+        .ref .ref-id { color: var(--fg-muted); font-size: .85rem; }
+        .ref p { margin: .2rem 0 0; font-size: .95rem; color: var(--fg-muted); }
+        footer { padding: 2.5rem 0 0; color: var(--fg-muted); font-size: .85rem; }
+        @media (min-width: 40rem) {
+            body { font-size: 17px; }
+            header.hero h1 { font-size: 2.4rem; }
+            section.slide h2 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+    <h1>機能性タンパク質設計サジェストAI研究</h1>
+    <p class="lead">目的の機能を持ったタンパク質のアミノ酸配列を推論する。</p>
+    <p class="meta">機能性タンパク質設計サジェストAI研究WG　｜　2026年10月</p>
+    <div class="note">
+        <span class="note-label">補足</span>
+        <p>機能要求から、どこにも無い配列を生成する。その鍵は生成器ではなく、何を良しとするかの定義にある、という構想です。</p>
+    </div>
+    <nav class="toc">
+        <h2>もくじ</h2>
+        <ol>
+            <li><a href="#s2">出発点</a></li>
+            <li><a href="#s3">構想の核</a></li>
+            <li><a href="#s4">言語の推論が担う仕事</a></li>
+            <li><a href="#s5">1サイクルで何が起きるか</a></li>
+            <li><a href="#s6">何を開発し、何を既存で済ませるか</a></li>
+            <li><a href="#s7">生体部品バンク</a></li>
+            <li><a href="#s8">全体像</a></li>
+            <li><a href="#s9">原理的な制約</a></li>
+            <li><a href="#s10">先行研究・ベンチマーク</a></li>
+        </ol>
+    </nav>
+</header>
+
+<section class="slide" id="s2">
+    <span class="kicker">出発点</span>
+    <h2>機能要求から、どこにも無い配列を生成する</h2>
+
+    <h3>これではない</h3>
+    <ul>
+        <li>配列から機能を言い当てる（順方向）</li>
+        <li>既存タンパク質を検索して改変する</li>
+    </ul>
+
+    <h3>これである</h3>
+    <ul>
+        <li>機能要求から、どこにも無い配列を生成する</li>
+    </ul>
+
+    <h3>既存を使うもの ／ 開発するもの</h3>
+    <div class="card"><span class="label">既存</span><p>折り畳みの文法（自然界の統計）</p></div>
+    <div class="card"><span class="label">既存</span><p>生成器（RFdiffusion, ProteinMPNN 等）</p></div>
+    <div class="card"><span class="label">既存</span><p>構造予測・物理評価の計算</p></div>
+    <div class="card"><span class="label">開発</span><p>何を良しとするかの定義</p></div>
+
+    <p class="pull">配列が新しいことと、折り畳みの文法が新しいことは別である。新規性は、何を良しとするかの立て方から生まれる。</p>
+
+    <div class="note">
+        <span class="note-label">補足</span>
+        <p>生成器は既存を使います。</p>
+    </div>
+</section>
+
+<section class="slide" id="s3">
+    <span class="kicker">構想の核</span>
+    <h2>目的関数は生成の後工程ではなく、生成を操舵する舵である。</h2>
+
+    <div class="card"><span class="label">何を見るか</span><p>目的関数が、候補群から何を選ぶかを決める</p></div>
+    <div class="card"><span class="label">何を吐くか</span><p>選ばれたものが、次に何を生成するかを決める</p></div>
+    <div class="card"><span class="label">何が残るか</span><p>その結果が、出てくる配列そのものになる</p></div>
+
+    <div class="note">
+        <span class="note-label">補足</span>
+        <p>評価を握ることは、生成を握ることと同義になる。だから評価に焦点を移すことは、生成を諦めることではありません。</p>
+    </div>
+</section>
+
+<section class="slide" id="s4">
+    <span class="kicker">言語の推論が担う仕事</span>
+    <h2>機能要求と目的関数のあいだに、機序が要る</h2>
+
+    <ul class="flow">
+        <li><strong>機能要求</strong><br>欲しい機能</li>
+        <li><span class="arrow">↓</span><strong>機序の言語化</strong><br>どの残基が、どの配置で、何をするから、その機能が出るのか</li>
+        <li><span class="arrow">↓</span><strong>目的関数</strong><br>この機能が成り立っているとは、どういう状態を指すのか</li>
+    </ul>
+
+    <h3>既存モデルから引き出せるもの</h3>
+    <div class="card"><span class="label">残基</span><p>残基ごとの重要度（in-silico スキャン）</p></div>
+    <div class="card"><span class="label">分布</span><p>生成モデルが各位置で好んだアミノ酸の確率分布</p></div>
+    <div class="card"><span class="label">配置</span><p>構造上の配置・露出・近傍関係</p></div>
+    <div class="card"><span class="label">但し</span><p>モデルは物理を解いていない</p></div>
+
+    <p class="pull">進化の統計を圧縮しているだけで、「ここが効く」は言えても「なぜ効くか」は言っていない。その橋渡しが推論の仕事。</p>
+
+    <div class="note">
+        <span class="note-label">補足</span>
+        <p>機序が言語化できれば、目的関数が書けます。</p>
+    </div>
+</section>
+
+<section class="slide" id="s5">
+    <span class="kicker">プロセス</span>
+    <h2>機能要求から配列まで、1サイクルで何が起きるか</h2>
+
+    <h3>定義</h3>
+    <ul class="steps">
+        <li><span class="no">1</span>機能要求の受理<span class="tag">言語の推論</span><br>条件（pH・温度・共存物質・時間）込みで、何ができれば成功かを書き取る</li>
+        <li><span class="no">2</span>機序の推論<span class="tag">言語の推論</span><br>その機能が成り立つ理由を、残基・配置・動きの言葉へ分解する</li>
+        <li><span class="no">3</span>目的関数の生成<span class="tag">言語の推論</span><br>機序を、評価軸・重み・足切り条件へ翻訳する</li>
+        <li><span class="no">4</span>設計仕様への変換<span class="tag">言語の推論</span><br>モチーフ、ホットスポット残基、距離・角度、長さ、界面へ</li>
+    </ul>
+
+    <h3>生成</h3>
+    <ul class="steps">
+        <li><span class="no">5</span>骨格生成 → 配列設計<span class="tag">配列の推論</span><br>RFdiffusion・ProteinMPNN 等、既存の学習済みモデルが配列を出す</li>
+    </ul>
+
+    <h3>評価</h3>
+    <ul class="steps">
+        <li><span class="no">6</span>構造・物理評価<span class="tag">構造の推論</span><br>構造予測、自己整合性、安定性、界面の評価</li>
+        <li><span class="no">7</span>採点と選抜<span class="tag">計算</span><br>目的関数で多目的に採点し、足切りと多様性確保で絞る</li>
+        <li><span class="no">8</span>失敗解析<span class="tag">言語の推論</span><br>落ちた候補が、どの軸で落ちたかを言語化する</li>
+    </ul>
+
+    <h3>蓄積と更新</h3>
+    <ul class="steps">
+        <li><span class="no">9</span>バンクへ書き戻し<span class="tag">言語の推論</span><br>効いた軸・効かなかった軸を履歴として残す</li>
+        <li><span class="no">10</span>評価軸の更新<span class="tag">言語の推論</span><br>次サイクルの「良い」を書き換える</li>
+        <li><span class="no">11</span>ウェットへの受け渡し<span class="tag">言語の推論</span><br>発現系・アッセイ仕様・測定プロトコルの原案を出す</li>
+    </ul>
+
+    <p class="pull">1〜10 が 1 サイクル。11 はサイクルの外へ出る口。</p>
+    <p>言語の推論 ＝ 機序・目的関数・失敗を言葉にする　／　配列の推論 ＝ 骨格と配列そのものを想像する　／　構造の推論 ＝ 配列から構造と物性を予測する　／　計算 ＝ 推論を使わない処理</p>
+</section>
+
+<section class="slide" id="s6">
+    <span class="kicker">機能</span>
+    <h2>何を開発し、何を既存で済ませるか</h2>
+
+    <h3>入口　開発</h3>
+    <ul>
+        <li>機能要求スペック（自然言語＋構造化）<span class="tag">言語の推論</span></li>
+        <li>機序推論エンジン（文献・DB参照、根拠リンク必須）<span class="tag">言語の推論</span></li>
+    </ul>
+
+    <h3>中核　開発</h3>
+    <ul>
+        <li>目的関数コンパイラ ― 機序からスコア関数と制約を生成<span class="tag">言語の推論</span></li>
+        <li>設計制約生成器 ― 機序を生成器への拘束条件へ<span class="tag">言語の推論</span></li>
+        <li>目的関数のバージョン管理 ― どの版の「良い」で選んだか</li>
+    </ul>
+
+    <h3>生成・評価　既存</h3>
+    <ul>
+        <li>生成器アダプタ（モデルを差し替え可能にする薄い層）<span class="tag">配列の推論</span></li>
+        <li>評価器オーケストレータ（予測・物理計算のパイプライン）<span class="tag">構造の推論</span></li>
+        <li>多目的選抜（パレート選択、閾値、多様性確保）<span class="tag">計算</span></li>
+    </ul>
+
+    <h3>蓄積　開発</h3>
+    <ul>
+        <li>生体部品バンク（Function / Activity / Stability / Environment / Assay / Failure）</li>
+        <li>失敗記録スキーマ（否定が否定として読める形式）<span class="tag">言語の推論</span></li>
+        <li>来歴記録（どの入力・どの版で出た候補か）</li>
+    </ul>
+
+    <h3>制御　開発</h3>
+    <ul>
+        <li>能動学習・探索制御（次に何を生成するか）<span class="tag">計算</span></li>
+        <li>メタ評価（目的関数の立て方そのものを比較する）<span class="tag">言語の推論</span></li>
+    </ul>
+
+    <h3>外周　既存＋外部</h3>
+    <ul>
+        <li>実験接続（発現容易性、合成制約、アッセイ設計）<span class="tag">言語の推論</span></li>
+        <li>バイオセキュリティ審査への接続</li>
+        <li>再現性基盤（実行ログ、版の固定）</li>
+    </ul>
+
+    <p class="pull">開発は目的関数まわりと蓄積層。生成・評価は既存を束ねる層。</p>
+    <p>言語の推論 と記した部品が、学習済みモデルの推論を使うところ。</p>
+</section>
+
+<section class="slide" id="s7">
+    <span class="kicker">生体部品バンク</span>
+    <h2>バンクは検索の前ではなく、ループの中に入る</h2>
+
+    <ul class="flow">
+        <li>生成 → 評価</li>
+        <li><span class="arrow">↓</span>何が効いたかをバンクへ</li>
+        <li><span class="arrow">↓</span>次の評価軸が変わる</li>
+        <li><span class="arrow">↓</span>次の生成が変わる</li>
+    </ul>
+
+    <p class="pull">バンクはデータベースではなく、目的関数の原料置き場である</p>
+    <p>Function / Activity / Stability / Environment / Assay / Failure ― 検索インデックスではなく、評価の学習履歴になる</p>
+
+    <div class="note">
+        <span class="note-label">補足</span>
+        <p>公開情報に失敗データがほぼ無いことは欠損ではなく、評価が浅い理由の一端です。</p>
+    </div>
+</section>
+
+<section class="slide" id="s8">
+    <span class="kicker">全体像</span>
+    <h2>生成が目的、推論が評価を書き、バンクが原料を溜める</h2>
+
+    <ul class="flow">
+        <li><strong>機能要求</strong></li>
+        <li><span class="arrow">↓</span><strong>機序の推論</strong><span class="tag">推論</span></li>
+        <li><span class="arrow">↓</span><strong>目的関数＝「良い」の定義</strong><span class="tag">推論（中心）</span></li>
+        <li><span class="arrow">↓</span><strong>生成（既存モデル）</strong><span class="tag">既存</span></li>
+        <li><span class="arrow">↓</span><strong>候補群</strong></li>
+        <li><span class="arrow">↓</span><strong>深い多面的評価</strong><span class="tag">推論（空白）</span></li>
+        <li><span class="arrow">↓</span><strong>何が効き、何が落ちたかをバンクへ</strong><span class="tag">バンク</span></li>
+        <li><span class="arrow">↓</span><strong>評価軸の更新</strong> → ↻　次の生成へ</li>
+    </ul>
+
+    <p class="pull">三つが一本になる ― 生成が目的、推論が評価を書き、バンクがその原料を溜める</p>
+</section>
+
+<section class="slide" id="s9">
+    <span class="kicker">原理的な制約</span>
+    <h2>先に認めておくべき三つ</h2>
+
+    <div class="card">
+        <span class="label">1　推論だけでは折り畳みを判定できない</span>
+        <p>配置を実現する鎖が実際に折り畳むかは、残基間の非局所的な相互作用の総和で決まる。読んで判断できる対象ではなく、計算するしかない。</p>
+    </div>
+    <div class="card">
+        <span class="label">2　機序は解ではなく制約である</span>
+        <p>機序が分かっても、それを実現する骨格は無数にある。機序が与えるのは満たすべき条件であって、答えではない。</p>
+    </div>
+    <div class="card">
+        <span class="label">3　引き出せる機序には天井がある</span>
+        <p>モデルの訓練データは自然界であり、引き出せる機序は自然界に存在する解法の範囲にとどまる。越え方は、既知の機序を組み替える、条件を変えて適用すること。</p>
+    </div>
+
+    <p class="pull">PROTEAN が再折り畳みの失敗をボトルネックに挙げているのは、1 の実測値にあたる</p>
+</section>
+
+<section class="slide" id="s10">
+    <span class="kicker">先行研究・ベンチマーク</span>
+    <h2>いま何がどこまで確かめられているか</h2>
+
+    <div class="ref">
+        <span class="ref-title">PROTEAN: Beyond De Novo Generation — Can LLM Agents Perform Text-Guided Protein Structure Editing?</span>
+        <span class="ref-id">arXiv:2610.17765</span>
+        <p>自然言語の指示で既存構造を局所編集できるかのベンチマーク。指示を制約へ翻訳する部分は既に正確だが、端から端まで通る率は 7.0% から。詰まりは対象外領域への波及と再折り畳みの失敗。</p>
+    </div>
+    <div class="ref">
+        <span class="ref-title">Benchmarking and behavioral characterization of LLM agents for protein design（BioDesignBench）</span>
+        <span class="ref-id">bioRxiv / Duke, 2026</span>
+        <p>抗体・酵素・結合体など76課題でLLMエージェントを評価。ツール選択は妥当だが、候補の評価が浅く、比較せず早く探索を止める。多面的な評価を課すと成績が大きく改善する。</p>
+    </div>
+    <div class="ref">
+        <span class="ref-title">ProteinMCP: An Agentic AI Framework for Autonomous Protein Engineering</span>
+        <span class="ref-id">bioRxiv 2026.03.11.711149</span>
+        <p>タンパク質ツールを MCP サーバとして登録し、ワークフローとして連結する実装フレームワーク。結合体設計・ナノボディ設計などの手順を同梱する。</p>
+    </div>
+    <div class="ref">
+        <span class="ref-title">Agentic BAIM–LLM Evaluation (ABLE): Benchmarking LLM Use of Protein Design Tools</span>
+        <span class="ref-id">arXiv:2609.05818 / NeurIPS 2025</span>
+        <p>LLMが既存の設計ツールをどう使うかを測るベンチマーク。</p>
+    </div>
+    <div class="ref">
+        <span class="ref-title">PDAgent: An LLM-Driven Autonomous Agent Framework Towards In Silico Protein Design via Directed Mutation</span>
+        <span class="ref-id">ICML 2026</span>
+        <p>自然言語の要求から、テンプレートに保存度を踏まえた変異を入れて7つの物性を最適化する。100課題で制約充足 91.9%、平均 pLDDT 87.7 と報告。</p>
+    </div>
+    <div class="ref">
+        <span class="ref-title">Automating De Novo Protein Design via LLM-Based Multi-agent Systems（Protogenix）</span>
+        <span class="ref-id">Springer, 2026</span>
+        <p>Chroma で生成、OmegaFold で構造予測、ANM で力学評価を LangGraph で繋いだマルチエージェント。改訂込みで 95% が成功と報告。</p>
+    </div>
+    <div class="ref">
+        <span class="ref-title">Protein Design with Agent Rosetta: A Case Study for Specialized Scientific Agents</span>
+        <span class="ref-id">arXiv:2603.15952</span>
+        <p>LLMエージェントに Rosetta を操作させる。非標準アミノ酸でも専門手法と同等。素のプロンプトでは有効な操作を出せず、環境の作り込みが要という結論。</p>
+    </div>
+
+    <p class="pull">PROTEAN は再折り畳みの失敗を、BioDesignBench は評価の浅さを、それぞれ主な詰まりとして挙げている。</p>
+</section>
+
+<footer>
+    <p><a href="{% url 'core:index' %}">← トップへ戻る</a></p>
+</footer>
+
+</div>
+</body>
+</html>
