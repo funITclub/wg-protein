@@ -4,13 +4,18 @@ from django.urls import reverse
 
 class SlidesViewTests(TestCase):
     def setUp(self):
-        self.response = self.client.get(reverse('core:slides'))
+        self.response = self.client.get(reverse('protein:slides'))
         self.html = self.response.content.decode()
 
+    def test_slides_are_public(self):
+        """本番は既定で全画面ログイン必須なので、このページだけ外してある。"""
+        from protein.views import SlidesView
+        self.assertIs(SlidesView.dispatch.login_required, False)
+
     def test_slides_page_is_served_at_the_root(self):
-        self.assertEqual(reverse('core:slides'), '/')
+        self.assertEqual(reverse('protein:slides'), '/')
         self.assertEqual(self.response.status_code, 200)
-        self.assertTemplateUsed(self.response, 'core/slides.html')
+        self.assertTemplateUsed(self.response, 'protein/slides.html')
 
     def test_title_and_lead_are_shown(self):
         self.assertContains(self.response, '機能性タンパク質設計サジェストAI研究')

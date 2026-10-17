@@ -1,13 +1,34 @@
-# WG テンプレート
+# 機能性タンパク質設計サジェストAI研究WG
 
-fun IT club の WG が作るアプリのひな形（Django）。WG のリポジトリはこのテンプレートから作る。
+目的の機能を持ったタンパク質のアミノ酸配列を推論する仕組みを調べ、作っている WG。
+
+機能要求から、どこにも無い配列を生成することを目指す。配列を生成するモデル自体は既存の
+もの（RFdiffusion, ProteinMPNN 等）を使い、**何を良しとするかの定義＝目的関数**を立てる
+ところを自分たちで作る、という構想で進めている。
+
+## このリポジトリで動いているもの
+
+| URL | 中身 | 公開 |
+|---|---|---|
+| `/` | 検討中資料（スライド10枚）。プレゼン風にページを送れる | 公開 |
+| `/tracker/issues/`・`/tracker/projects/` | WG のチケット管理（Redmine 風） | ログイン必須 |
+| `/admin/` | Django 標準の管理サイト | ログイン必須 |
+
+アプリは2つに分かれている。`protein/` が資料の配信、`tracker/` がチケット管理で、互いに
+参照しない。`tracker/` は `django.contrib.admin` とも独立していて、モデルを admin に登録
+していない。
+
+`tracker/` と同じものは、スキルとして
+[funITclub/claude-plugins](https://github.com/funITclub/claude-plugins) にも置いてある。
+他の WG が自分の Django アプリに足すときは、そちらを使う。
+
+## メンバー
+
+（ここに書く）
 
 開発環境（VS Code ＋ Docker Desktop の Dev Container）は homepage と共通で、手順は
 [開発環境と手順](https://github.com/funITclub/homepage/blob/main/docs/development.md) にある。
 このリポジトリを開いてコンテナができたら、`F5` でサイトが起動する。
-
-> WG のリポジトリを作ったら、この README の先頭を「WG の名前・作っているもの・メンバー」に
-> 書き換える。下の「開発の流れ」以降は残しておく。
 
 ## 開発の流れ
 
@@ -66,10 +87,11 @@ WG のリポジトリは複数人で触るので、**`main` に直接 push し�
 
 ```
 config/                設定（共通 settings_common / 本番 settings / 開発 settings_dev）
-core/                  最初のアプリ。トップページとテストだけ入っている
+protein/               検討中資料の配信（/）
+tracker/               チケット管理（/tracker/）。admin とは独立している
 .devcontainer/         開発環境（VS Code の Dev Container）の定義
 .vscode/               VS Code の共通設定（F5 の起動構成・タスク）
-.github/workflows/     PR と main への push でテストを流す
+.github/workflows/     test.yml（PR と main への push でテスト）、deploy.yml（公開の起動）
 ```
 
 アプリを足すときは `python manage.py startapp <名前>` で作り、
@@ -84,8 +106,31 @@ Dev Container の中と CI では `DJANGO_SETTINGS_MODULE=config.settings_dev` �
 
 ## 公開
 
-公開（デプロイ）の仕組みは準備中。公開できたら、homepage の編集画面（`/edit/`）の
-「WG紹介」に URL を登録すると、公開サイトの WG 一覧からリンクされる。
+このアプリは homepage（funitclub.org）の中で動く。`main` が更新されると
+`.github/workflows/deploy.yml` が homepage のデプロイを起動し、このリポジトリのソースが
+非公開のまま取り込まれる。本番では `wg.protein` として読み込まれるので、`protein/apps.py`
+は置かない（置くとアプリ名が食い違う）。
+
+**本番は既定で全画面がログイン必須。** 公開するビューにだけ `login_not_required` を付ける。
+
+```python
+from django.contrib.auth.decorators import login_not_required
+from django.utils.decorators import method_decorator
+
+@method_decorator(login_not_required, name='dispatch')
+class SlidesView(generic.TemplateView):
+    ...
+```
+
+いま付けているのは `protein.SlidesView`（`/`）だけ。`tracker/` は付けていないので、
+ログインした人しか触れない。
+
+動かすには、このリポジトリの Secrets に `HOMEPAGE_DEPLOY_APP_ID` と
+`HOMEPAGE_DEPLOY_PRIVATE_KEY` を運営が入れる必要がある。入っていないあいだ deploy.yml は
+何もせずに終わる。あわせて homepage の `wg-apps.yml` への登録も要る。
+
+公開できたら、homepage の編集画面（`/edit/`）の「WG紹介」に URL を登録すると、公開サイトの
+WG 一覧からリンクされる。
 
 ## WG のリポジトリを作る（運営向け）
 

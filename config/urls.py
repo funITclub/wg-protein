@@ -8,5 +8,5 @@ urlpatterns = [
     # チケット管理（自作）。admin の認証もモデル登録も使わない。
     path('tracker/', include('tracker.urls', namespace='tracker')),
 
-    path('', include('core.urls', namespace='core')),
+    path('', include('protein.urls', namespace='protein')),
 ]

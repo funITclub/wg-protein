@@ -18,7 +18,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # 自作アプリ。WG のアプリはここに足していく。
-    'core',
+    'protein',
 
     # チケット管理。django.contrib.admin とは独立していて、相互に依存しない。
     'tracker',
