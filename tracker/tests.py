@@ -222,6 +222,24 @@ class ProjectDeleteTests(TrackerTestCase):
         self.assertContains(response, 'チケットはありません')
 
 
+class PublicAccessTests(TrackerTestCase):
+    """本番は既定で全画面ログイン必須なので、すべてのビューを明示的に外してある。"""
+
+    def test_every_view_is_public(self):
+        from tracker import views
+        names = [
+            'IssueListView', 'IssueDetailView', 'IssueCreateView',
+            'IssueUpdateView', 'IssueDeleteView', 'ProjectListView',
+            'ProjectDetailView', 'ProjectCreateView', 'ProjectUpdateView',
+            'ProjectDeleteView',
+        ]
+        for name in names:
+            view = getattr(views, name)
+            self.assertIs(
+                view.dispatch.login_required, False,
+                '{} に login_not_required が付いていない'.format(name))
+
+
 class ListOperationLinkTests(TrackerTestCase):
     """一覧からそのまま編集・削除へ行ける。"""
 

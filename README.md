@@ -11,7 +11,7 @@
 | URL | 中身 | 公開 |
 |---|---|---|
 | `/` | 検討中資料（スライド10枚）。プレゼン風にページを送れる | 公開 |
-| `/tracker/issues/`・`/tracker/projects/` | WG のチケット管理（Redmine 風） | ログイン必須 |
+| `/tracker/issues/`・`/tracker/projects/` | WG のチケット管理（Redmine 風） | 公開 |
 | `/admin/` | Django 標準の管理サイト | ログイン必須 |
 
 アプリは2つに分かれている。`protein/` が資料の配信、`tracker/` がチケット管理で、互いに
@@ -122,8 +122,12 @@ class SlidesView(generic.TemplateView):
     ...
 ```
 
-いま付けているのは `protein.SlidesView`（`/`）だけ。`tracker/` は付けていないので、
-ログインした人しか触れない。
+付けているのは `protein.SlidesView`（`/`）と、`tracker/` のビュー 10 個すべて。
+
+> **`/tracker/` は誰でも操作できる。** ログインを求めないので、URL を知っていれば
+> 誰でもチケットを作成・編集・削除でき、プロジェクトを削除すると中のチケットも
+> まとめて消える。閉じたい場合は `tracker/views.py` の
+> `@method_decorator(login_not_required, name='dispatch')` を外す。
 
 動かすには、このリポジトリの Secrets に `HOMEPAGE_DEPLOY_APP_ID` と
 `HOMEPAGE_DEPLOY_PRIVATE_KEY` を運営が入れる必要がある。入っていないあいだ deploy.yml は
