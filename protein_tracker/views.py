@@ -25,7 +25,7 @@ class IssueListView(generic.ListView):
     """チケット一覧。絞り込みと並べ替えができる。"""
 
     model = Issue
-    template_name = 'tracker/issue_list.html'
+    template_name = 'protein_tracker/issue_list.html'
     context_object_name = 'issues'
     paginate_by = 25
     extra_context = {'section': 'issues'}
@@ -73,7 +73,7 @@ class IssueListView(generic.ListView):
 @method_decorator(login_not_required, name='dispatch')
 class IssueDetailView(generic.DetailView):
     model = Issue
-    template_name = 'tracker/issue_detail.html'
+    template_name = 'protein_tracker/issue_detail.html'
     context_object_name = 'issue'
     extra_context = {'section': 'issues'}
 
@@ -82,7 +82,7 @@ class IssueDetailView(generic.DetailView):
 class IssueCreateView(generic.CreateView):
     model = Issue
     form_class = IssueForm
-    template_name = 'tracker/issue_form.html'
+    template_name = 'protein_tracker/issue_form.html'
     extra_context = {'section': 'issues'}
 
     def get_initial(self):
@@ -98,23 +98,23 @@ class IssueCreateView(generic.CreateView):
 class IssueUpdateView(generic.UpdateView):
     model = Issue
     form_class = IssueForm
-    template_name = 'tracker/issue_form.html'
+    template_name = 'protein_tracker/issue_form.html'
     extra_context = {'section': 'issues'}
 
 
 @method_decorator(login_not_required, name='dispatch')
 class IssueDeleteView(generic.DeleteView):
     model = Issue
-    template_name = 'tracker/issue_confirm_delete.html'
+    template_name = 'protein_tracker/issue_confirm_delete.html'
     context_object_name = 'issue'
     extra_context = {'section': 'issues'}
-    success_url = reverse_lazy('tracker:issue_list')
+    success_url = reverse_lazy('protein_tracker:issue_list')
 
 
 @method_decorator(login_not_required, name='dispatch')
 class ProjectListView(generic.ListView):
     model = Project
-    template_name = 'tracker/project_list.html'
+    template_name = 'protein_tracker/project_list.html'
     context_object_name = 'projects'
     extra_context = {'section': 'projects'}
 
@@ -129,7 +129,7 @@ class ProjectListView(generic.ListView):
 @method_decorator(login_not_required, name='dispatch')
 class ProjectDetailView(generic.DetailView):
     model = Project
-    template_name = 'tracker/project_detail.html'
+    template_name = 'protein_tracker/project_detail.html'
     context_object_name = 'project'
     extra_context = {'section': 'projects'}
     slug_field = 'identifier'
@@ -151,18 +151,18 @@ class ProjectDetailView(generic.DetailView):
 class ProjectCreateView(generic.CreateView):
     model = Project
     form_class = ProjectForm
-    template_name = 'tracker/project_form.html'
+    template_name = 'protein_tracker/project_form.html'
     extra_context = {'section': 'projects'}
 
 
 @method_decorator(login_not_required, name='dispatch')
 class ProjectDeleteView(generic.DeleteView):
     model = Project
-    template_name = 'tracker/project_confirm_delete.html'
+    template_name = 'protein_tracker/project_confirm_delete.html'
     context_object_name = 'project'
     slug_field = 'identifier'
     slug_url_kwarg = 'identifier'
-    success_url = reverse_lazy('tracker:project_list')
+    success_url = reverse_lazy('protein_tracker:project_list')
     extra_context = {'section': 'projects'}
 
 
@@ -170,7 +170,7 @@ class ProjectDeleteView(generic.DeleteView):
 class ProjectUpdateView(generic.UpdateView):
     model = Project
     form_class = ProjectForm
-    template_name = 'tracker/project_form.html'
+    template_name = 'protein_tracker/project_form.html'
     extra_context = {'section': 'projects'}
     slug_field = 'identifier'
     slug_url_kwarg = 'identifier'

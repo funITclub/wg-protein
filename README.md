@@ -11,14 +11,17 @@
 | URL | 中身 | 公開 |
 |---|---|---|
 | `/` | 検討中資料（スライド10枚）。プレゼン風にページを送れる | 公開 |
-| `/tracker/issues/`・`/tracker/projects/` | WG のチケット管理（Redmine 風） | 公開 |
+| `/tracker/issues/`・`/tracker/projects/` | WG のチケット管理（Redmine 風）。本番では `/protein/tracker/…` | 公開 |
 | `/admin/` | Django 標準の管理サイト | ログイン必須 |
 
-アプリは2つに分かれている。`protein/` が資料の配信、`tracker/` がチケット管理で、互いに
-参照しない。`tracker/` は `django.contrib.admin` とも独立していて、モデルを admin に登録
-していない。
+アプリは2つに分かれている。`protein/` が資料の配信、`protein_tracker/` がチケット管理で、
+互いに参照しない。`protein_tracker/` は `django.contrib.admin` とも独立していて、モデルを
+admin に登録していない。
 
-`tracker/` と同じものは、スキルとして
+アプリの名前に WG の名前を付けてあるのは、公開のとき homepage の中で動かすため
+（ほかの WG にも `tracker` があると、アプリ名・テンプレート・URL がぶつかって起動できない）。
+
+`protein_tracker/` と同じものは、スキルとして
 [funITclub/claude-plugins](https://github.com/funITclub/claude-plugins) にも置いてある。
 他の WG が自分の Django アプリに足すときは、そちらを使う。
 
@@ -88,7 +91,7 @@ WG のリポジトリは複数人で触るので、**`main` に直接 push し�
 ```
 config/                設定（共通 settings_common / 本番 settings / 開発 settings_dev）
 protein/               検討中資料の配信（/）
-tracker/               チケット管理（/tracker/）。admin とは独立している
+protein_tracker/       チケット管理（手元は /tracker/、本番は /protein/tracker/）
 .devcontainer/         開発環境（VS Code の Dev Container）の定義
 .vscode/               VS Code の共通設定（F5 の起動構成・タスク）
 .github/workflows/     test.yml（PR と main への push でテスト）、deploy.yml（公開の起動）
