@@ -19,7 +19,7 @@ class Project(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        return reverse('core:project_detail', args=[self.identifier])
+        return reverse('tracker:project_detail', args=[self.identifier])
 
     @property
     def open_issue_count(self):
@@ -85,7 +85,7 @@ class Issue(models.Model):
         return '#{} {}'.format(self.pk, self.subject)
 
     def get_absolute_url(self):
-        return reverse('core:issue_detail', args=[self.pk])
+        return reverse('tracker:issue_detail', args=[self.pk])
 
     @property
     def is_open(self):

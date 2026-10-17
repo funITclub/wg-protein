@@ -1,4 +1,4 @@
-{% extends 'core/tracker/base.html' %}
+{% extends 'tracker/base.html' %}
 {% block title %}{% if form.instance.pk %}{{ form.instance.name }} の編集{% else %}新しいプロジェクト{% endif %} | 管理画面{% endblock %}
 {% block content %}
 <h1>{% if form.instance.pk %}プロジェクトの編集{% else %}新しいプロジェクト{% endif %}</h1>
@@ -16,7 +16,7 @@
     {% endfor %}
     <div class="toolbar">
         <button class="btn primary" type="submit">保存</button>
-        <a class="btn" href="{% url 'core:project_list' %}">やめる</a>
+        <a class="btn" href="{% url 'tracker:project_list' %}">やめる</a>
     </div>
 </form>
 {% endblock %}

@@ -19,6 +19,9 @@ INSTALLED_APPS = [
 
     # 自作アプリ。WG のアプリはここに足していく。
     'core',
+
+    # チケット管理。django.contrib.admin とは独立していて、相互に依存しない。
+    'tracker',
 ]
 
 MIDDLEWARE = [
