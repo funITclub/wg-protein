@@ -2,23 +2,13 @@ from django.test import TestCase
 from django.urls import reverse
 
 
-class IndexViewTests(TestCase):
-    def test_index_is_shown(self):
-        response = self.client.get(reverse('core:index'))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'fun IT club')
-
-    def test_index_links_to_slides(self):
-        response = self.client.get(reverse('core:index'))
-        self.assertContains(response, reverse('core:slides'))
-
-
 class SlidesViewTests(TestCase):
     def setUp(self):
         self.response = self.client.get(reverse('core:slides'))
         self.html = self.response.content.decode()
 
-    def test_slides_page_is_shown(self):
+    def test_slides_page_is_served_at_the_root(self):
+        self.assertEqual(reverse('core:slides'), '/')
         self.assertEqual(self.response.status_code, 200)
         self.assertTemplateUsed(self.response, 'core/slides.html')
 
@@ -80,6 +70,3 @@ class SlidesViewTests(TestCase):
         self.assertContains(self.response, 'id="next"')
         self.assertContains(self.response, 'id="counter"')
         self.assertContains(self.response, 'id="dots"')
-
-    def test_links_back_to_the_index(self):
-        self.assertContains(self.response, 'href="{}"'.format(reverse('core:index')))

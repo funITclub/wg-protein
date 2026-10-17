@@ -191,7 +191,6 @@
         .dots { display: none; gap: .3rem; }
         .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--faint); border: 0; padding: 0; cursor: pointer; }
         .dot.is-current { background: var(--amber); }
-        .home-link { font-size: .78rem; color: var(--slate); white-space: nowrap; }
 
         /* no-script のときはスライドを区切り線で並べる */
         .slide + .slide { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 2rem; }
@@ -558,7 +557,6 @@
         <span class="counter" id="counter">01 / 10</span>
         <span class="dots" id="dots"></span>
         <button class="nav-btn" id="next" type="button">次 ›</button>
-        <a class="home-link" href="{% url 'core:index' %}">トップ</a>
     </div>
 </div>
 </div>
