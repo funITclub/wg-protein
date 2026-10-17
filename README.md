@@ -1,13 +1,14 @@
-# WG テンプレート
+# 機能性タンパク質設計サジェストAI研究 WG
 
-fun IT club の WG が作るアプリのひな形（Django）。WG のリポジトリはこのテンプレートから作る。
+目的の機能を持ったタンパク質のアミノ酸配列を推論するしくみを考える WG。
+このリポジトリは、その Web アプリのソース（非公開）。
+
+公開は funitclub.org の中で行う（`/protein/`）。`main` に push すると自動で反映される
+（下の「公開」）。ソースが公開されることはない。
 
 開発環境（VS Code ＋ Docker Desktop の Dev Container）は homepage と共通で、手順は
 [開発環境と手順](https://github.com/funITclub/homepage/blob/main/docs/development.md) にある。
 このリポジトリを開いてコンテナができたら、`F5` でサイトが起動する。
-
-> WG のリポジトリを作ったら、この README の先頭を「WG の名前・作っているもの・メンバー」に
-> 書き換える。下の「開発の流れ」以降は残しておく。
 
 ## 開発の流れ
 
@@ -66,7 +67,7 @@ WG のリポジトリは複数人で触るので、**`main` に直接 push し�
 
 ```
 config/                設定（共通 settings_common / 本番 settings / 開発 settings_dev）
-core/                  最初のアプリ。トップページとテストだけ入っている
+protein/               このWGのアプリ。フォルダー名がそのまま本番の URL（/protein/）になる
 .devcontainer/         開発環境（VS Code の Dev Container）の定義
 .vscode/               VS Code の共通設定（F5 の起動構成・タスク）
 .github/workflows/     PR と main への push でテストを流す

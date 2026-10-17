@@ -18,7 +18,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # 自作アプリ。WG のアプリはここに足していく。
-    'core',
+    'protein',
 ]
 
 MIDDLEWARE = [
