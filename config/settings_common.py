@@ -18,10 +18,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # 自作アプリ。WG のアプリはここに足していく。
-    'protein',
+    # apps.py は置かない。本番では wg.<名前> として読み込まれるため。
 
-    # チケット管理。django.contrib.admin とは独立していて、相互に依存しない。
-    'protein_tracker',
+    # 活動ページ（紹介・構想資料・チケット管理）。funITclub/claude-plugins の wg-activity。
+    'protein_activity',
 ]
 
 MIDDLEWARE = [

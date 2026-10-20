@@ -3,19 +3,16 @@ from django.urls import reverse
 
 
 class SlidesViewTests(TestCase):
+    """構想資料の中身。元の pptx から写したものが欠けていないか。"""
+
     def setUp(self):
-        self.response = self.client.get(reverse('protein:slides'))
+        self.response = self.client.get(reverse('protein_activity:slides'))
         self.html = self.response.content.decode()
 
-    def test_slides_are_public(self):
-        """本番は既定で全画面ログイン必須なので、このページだけ外してある。"""
-        from protein.views import SlidesView
-        self.assertIs(SlidesView.dispatch.login_required, False)
-
-    def test_slides_page_is_served_at_the_root(self):
-        self.assertEqual(reverse('protein:slides'), '/')
+    def test_slides_page_is_under_the_activity_page(self):
+        self.assertEqual(reverse('protein_activity:slides'), '/activity/slides/')
         self.assertEqual(self.response.status_code, 200)
-        self.assertTemplateUsed(self.response, 'protein/slides.html')
+        self.assertTemplateUsed(self.response, 'protein_activity/slides.html')
 
     def test_title_and_lead_are_shown(self):
         self.assertContains(self.response, '機能性タンパク質設計サジェストAI研究')
@@ -68,6 +65,9 @@ class SlidesViewTests(TestCase):
         for colour in ['#FFFFFF', '#1E2733', '#5A7187', '#2B3A49',
                        '#EEF3F9', '#D9E6F4', '#FCF1DE', '#E9A23B']:
             self.assertContains(self.response, colour)
+
+    def test_links_back_to_the_activity_page(self):
+        self.assertContains(self.response, 'href="{}"'.format(reverse('protein_activity:home')))
 
     def test_has_slide_navigation(self):
         """プレゼン風のページ送り。"""

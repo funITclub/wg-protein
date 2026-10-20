@@ -10,20 +10,18 @@
 
 | URL | 中身 | 公開 |
 |---|---|---|
-| `/` | 検討中資料（スライド10枚）。プレゼン風にページを送れる | 公開 |
-| `/tracker/issues/`・`/tracker/projects/` | WG のチケット管理（Redmine 風）。本番では `/protein/tracker/…` | 公開 |
+| `/activity/` | 活動ページのトップ。WG の紹介、構想資料への案内、チケットの様子（件数・期日が近いもの・最近の動き・プロジェクトの進み具合）、参加のしかた。本番では `/protein/activity/` | 公開 |
+| `/activity/slides/` | 検討中資料（スライド10枚）。プレゼン風にページを送れる | 公開 |
+| `/activity/tracker/issues/`・`/activity/tracker/projects/` | WG のチケット管理（Redmine 風） | 公開 |
+| `/` | WG が作る Web アプリの場所。できるまでは `/activity/` へ転送する（手元だけ） | — |
 | `/admin/` | Django 標準の管理サイト | ログイン必須 |
 
-アプリは2つに分かれている。`protein/` が資料の配信、`protein_tracker/` がチケット管理で、
-互いに参照しない。`protein_tracker/` は `django.contrib.admin` とも独立していて、モデルを
-admin に登録していない。
+`protein_activity/` は [funITclub/claude-plugins](https://github.com/funITclub/claude-plugins)
+の wg-activity スキルで入れたもの。紹介文や資料の題は `protein_activity/content.py` に書いてあり、
+WG が自分で書き換える（個人の名前・連絡先は書かない）。`django.contrib.admin` とは独立している。
 
 アプリの名前に WG の名前を付けてあるのは、公開のとき homepage の中で動かすため
-（ほかの WG にも `tracker` があると、アプリ名・テンプレート・URL がぶつかって起動できない）。
-
-`protein_tracker/` と同じものは、スキルとして
-[funITclub/claude-plugins](https://github.com/funITclub/claude-plugins) にも置いてある。
-他の WG が自分の Django アプリに足すときは、そちらを使う。
+（ほかの WG にも同じ名前のアプリがあると、アプリ名・テンプレート・URL がぶつかって起動できない）。
 
 ## メンバー
 
@@ -90,8 +88,7 @@ WG のリポジトリは複数人で触るので、**`main` に直接 push し�
 
 ```
 config/                設定（共通 settings_common / 本番 settings / 開発 settings_dev）
-protein/               検討中資料の配信（/）
-protein_tracker/       チケット管理（手元は /tracker/、本番は /protein/tracker/）
+protein_activity/      活動ページ・検討中資料・チケット管理（手元は /activity/、本番は /protein/activity/）
 .devcontainer/         開発環境（VS Code の Dev Container）の定義
 .vscode/               VS Code の共通設定（F5 の起動構成・タスク）
 .github/workflows/     test.yml（PR と main への push でテスト）、deploy.yml（公開の起動）
@@ -111,8 +108,8 @@ Dev Container の中と CI では `DJANGO_SETTINGS_MODULE=config.settings_dev` �
 
 このアプリは homepage（funitclub.org）の中で動く。`main` が更新されると
 `.github/workflows/deploy.yml` が homepage のデプロイを起動し、このリポジトリのソースが
-非公開のまま取り込まれる。本番では `wg.protein` として読み込まれるので、`protein/apps.py`
-は置かない（置くとアプリ名が食い違う）。
+非公開のまま取り込まれる。本番では `wg.protein_activity` として読み込まれるので、
+`protein_activity/apps.py` は置かない（置くとアプリ名が食い違う）。
 
 **本番は既定で全画面がログイン必須。** 公開するビューにだけ `login_not_required` を付ける。
 
@@ -125,11 +122,12 @@ class SlidesView(generic.TemplateView):
     ...
 ```
 
-付けているのは `protein.SlidesView`（`/`）と、`tracker/` のビュー 10 個すべて。
+付けているのは `protein_activity/views.py` のビューすべて（トップ・資料・チケット）。
+付け忘れは `test_every_view_is_public` が捕まえる。
 
-> **`/tracker/` は誰でも操作できる。** ログインを求めないので、URL を知っていれば
+> **チケット管理は誰でも操作できる。** ログインを求めないので、URL を知っていれば
 > 誰でもチケットを作成・編集・削除でき、プロジェクトを削除すると中のチケットも
-> まとめて消える。閉じたい場合は `tracker/views.py` の
+> まとめて消える。閉じたい場合は `protein_activity/views.py` の該当ビューから
 > `@method_decorator(login_not_required, name='dispatch')` を外す。
 
 動かすには、このリポジトリの Secrets に `HOMEPAGE_DEPLOY_APP_ID` と
