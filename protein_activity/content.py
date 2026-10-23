@@ -35,7 +35,7 @@ GITHUB_REPO = 'wg-protein'
 # ステータス・優先度・期日などを持つ org の Project の番号（https://github.com/orgs/funITclub/projects/<番号>）。
 # org のテンプレートから複製して入れる（wg-activity スキルの手順）。None のあいだは Issue の
 # Open/Closed とラベルだけで動き、優先度・期日・プロジェクトは出ない
-GITHUB_PROJECT = None
+GITHUB_PROJECT = 4
 
 # 「参加するには」のリンク先。WG 一覧の「WG に参加」から入ってもらう
 JOIN_URL = 'https://funitclub.org/wg/'
